@@ -4,27 +4,30 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="白板记账" />
-<meta name="theme-color" content="#f4f6f8" />
-<title>白板记账 · 麻将记录</title>
+<meta name="theme-color" content="#10251e" />
+<title>白板记账 · 麻将牌桌</title>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./icon-180.png" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23f4f6f8'/%3E%3Crect x='29' y='18' width='62' height='84' rx='10' fill='%23ffffff' stroke='%23007a5a' stroke-width='6'/%3E%3Ccircle cx='60' cy='60' r='13' fill='%23b42318'/%3E%3C/svg%3E" />
+<link rel="icon" href="./icon.svg" />
 <style>
   :root {
-    --bg: #f4f6f8;
-    --surface: #ffffff;
-    --surface-soft: #eef2f4;
-    --ink: #17201c;
-    --muted: #66706c;
-    --line: #d7ddda;
-    --green: #007a5a;
-    --green-dark: #00664c;
-    --red: #b42318;
-    --gold: #b7791f;
-    --blue: #3158a8;
-    --shadow: 0 8px 24px rgba(23, 32, 28, 0.08);
+    --felt: #10251e;
+    --felt-2: #16362b;
+    --felt-3: #0b1915;
+    --tile: #fbf8ef;
+    --tile-2: #f1eadc;
+    --ink: #202a25;
+    --text: #f7f3e9;
+    --muted: #aebcb4;
+    --line: rgba(246, 239, 222, 0.18);
+    --green: #19a978;
+    --green-dark: #087456;
+    --red: #e04d3f;
+    --gold: #d7a84f;
+    --blue: #5b82f1;
+    --shadow: 0 18px 42px rgba(3, 12, 9, 0.32);
     --safe-top: env(safe-area-inset-top);
     --safe-bottom: env(safe-area-inset-bottom);
   }
@@ -38,8 +41,10 @@
   body {
     margin: 0;
     min-height: 100%;
-    background: var(--bg);
-    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(25, 169, 120, 0.2), transparent 34rem),
+      linear-gradient(160deg, var(--felt-2), var(--felt-3) 72%);
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
     font-size: 16px;
     line-height: 1.35;
@@ -47,9 +52,9 @@
   }
 
   body {
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: calc(var(--safe-top) + 14px) 14px calc(var(--safe-bottom) + 96px);
+    padding: calc(var(--safe-top) + 14px) 14px calc(var(--safe-bottom) + 102px);
   }
 
   button,
@@ -65,6 +70,13 @@
     -webkit-touch-callout: none;
   }
 
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
   .topbar {
     display: flex;
     align-items: center;
@@ -73,51 +85,86 @@
     margin-bottom: 14px;
   }
 
-  .eyebrow {
-    margin: 0 0 2px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
+  .brand {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
   }
 
-  h1,
-  h2,
-  h3,
-  p {
-    margin: 0;
+  .tile-mark {
+    position: relative;
+    width: 36px;
+    height: 48px;
+    flex: 0 0 auto;
+    border: 2px solid rgba(32, 42, 37, 0.2);
+    border-radius: 8px;
+    background: linear-gradient(150deg, var(--tile), var(--tile-2));
+    box-shadow: inset 0 -4px 0 rgba(32, 42, 37, 0.06), 0 8px 18px rgba(0, 0, 0, 0.22);
+  }
+
+  .tile-mark::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--red);
+    content: "";
+    transform: translate(-50%, -50%);
+  }
+
+  .eyebrow {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
   }
 
   h1 {
-    font-size: 26px;
-    line-height: 1.05;
+    overflow: hidden;
+    font-size: 28px;
+    font-weight: 950;
     letter-spacing: 0;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   h2 {
     font-size: 17px;
-    line-height: 1.2;
+    font-weight: 950;
     letter-spacing: 0;
   }
 
   h3 {
     color: var(--muted);
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: 0;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .small-button,
+  .icon-button {
+    min-height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 900;
+    padding: 0 14px;
+    backdrop-filter: blur(16px);
   }
 
   .icon-button {
     width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--green);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-    display: inline-grid;
-    place-items: center;
-    font-size: 22px;
-    font-weight: 800;
+    padding: 0;
   }
 
   .tabs {
@@ -126,27 +173,29 @@
     z-index: 5;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    gap: 5px;
     margin-bottom: 14px;
-    padding: 4px;
+    padding: 5px;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(16px);
+    border-radius: 18px;
+    background: rgba(5, 16, 13, 0.66);
+    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
   }
 
   .tab {
-    min-height: 40px;
-    border-radius: 10px;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 13px;
     background: transparent;
     color: var(--muted);
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 950;
   }
 
   .tab.active {
-    background: var(--green);
-    color: #fff;
+    background: var(--tile);
+    color: var(--ink);
   }
 
   section {
@@ -157,58 +206,121 @@
     display: block;
   }
 
-  .score-strip {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .stat-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .score-pill {
-    min-width: 0;
+  .table-hero {
+    position: relative;
+    overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
-    padding: 9px 7px;
-    text-align: center;
-    box-shadow: 0 5px 16px rgba(23, 32, 28, 0.05);
+    border-radius: 24px;
+    background:
+      radial-gradient(circle at top right, rgba(215, 168, 79, 0.22), transparent 18rem),
+      linear-gradient(135deg, rgba(25, 169, 120, 0.3), rgba(255, 255, 255, 0.08));
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 12px;
   }
 
-  .score-pill .name {
+  .table-hero::after {
+    position: absolute;
+    right: -42px;
+    bottom: -54px;
+    width: 180px;
+    height: 180px;
+    border: 1px solid rgba(251, 248, 239, 0.12);
+    border-radius: 50%;
+    content: "";
+  }
+
+  .hero-main {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hero-title {
+    min-width: 0;
+  }
+
+  .hero-title .eyebrow {
+    margin-bottom: 3px;
+  }
+
+  .hero-title strong {
     display: block;
     overflow: hidden;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 26px;
+    font-weight: 950;
+    line-height: 1.1;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .score-pill .score {
+  .dealer-pill {
+    min-width: 112px;
+    border-radius: 18px;
+    background: var(--tile);
+    color: var(--ink);
+    padding: 10px 12px;
+    text-align: right;
+    box-shadow: inset 0 -4px 0 rgba(32, 42, 37, 0.06);
+  }
+
+  .dealer-pill span {
     display: block;
-    margin-top: 2px;
-    font-size: 18px;
+    color: #6d756f;
+    font-size: 12px;
     font-weight: 900;
-    font-variant-numeric: tabular-nums;
   }
 
-  .stat-card {
-    min-width: 0;
+  .dealer-pill strong {
+    display: block;
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 19px;
+    font-weight: 950;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stat-strip,
+  .score-strip {
+    display: grid;
+    gap: 10px;
+  }
+
+  .stat-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 12px 0;
+  }
+
+  .score-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 12px;
+  }
+
+  .stat-card,
+  .score-pill,
+  .panel,
+  .player-card,
+  .record-card,
+  .summary-card {
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    padding: 11px 10px;
-    box-shadow: 0 5px 16px rgba(23, 32, 28, 0.05);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 30px rgba(4, 15, 12, 0.2);
+    backdrop-filter: blur(16px);
   }
 
-  .stat-card span {
+  .stat-card,
+  .score-pill {
+    min-width: 0;
+    border-radius: 17px;
+    padding: 11px 10px;
+  }
+
+  .stat-card span,
+  .score-pill .name {
     display: block;
     overflow: hidden;
     color: var(--muted);
@@ -218,20 +330,30 @@
     white-space: nowrap;
   }
 
-  .stat-card strong {
+  .stat-card strong,
+  .score-pill .score {
     display: block;
     margin-top: 3px;
     font-size: 22px;
     font-weight: 950;
+    line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
 
+  .score-pill {
+    text-align: center;
+  }
+
+  .score-pill .score {
+    font-size: 19px;
+  }
+
   .positive {
-    color: var(--green);
+    color: #57e3a6;
   }
 
   .negative {
-    color: var(--red);
+    color: #ff7a6c;
   }
 
   .gold {
@@ -244,216 +366,29 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 16px 0 10px;
+    margin: 14px 0 10px;
   }
 
   .section-title span,
   .panel-head span {
     color: var(--muted);
     font-size: 13px;
-    font-weight: 800;
-  }
-
-  .players-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .player-card {
-    min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    padding: 12px;
-    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
-  }
-
-  .player-card input.name-input {
-    width: 100%;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--ink);
-    font-size: 18px;
-    font-weight: 900;
-    outline: none;
-    padding: 0 0 5px;
-  }
-
-  .player-card input.name-input:focus {
-    border-bottom-color: var(--green);
-  }
-
-  .player-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 800;
-    margin-bottom: 10px;
-  }
-
-  .counter {
-    display: grid;
-    grid-template-columns: 48px 1fr 48px;
-    align-items: stretch;
-    gap: 8px;
-    min-height: 58px;
-  }
-
-  .counter button,
-  .stepper button {
-    border-radius: 12px;
-    background: var(--surface-soft);
-    color: var(--ink);
-    font-size: 24px;
-    font-weight: 900;
-  }
-
-  .counter button:active,
-  .stepper button:active,
-  .button:active,
-  .icon-button:active,
-  .chip:active,
-  .tag:active {
-    transform: scale(0.98);
-  }
-
-  .count-box {
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: #f9faf9;
-    border: 1px solid var(--line);
-  }
-
-  .count-box strong {
-    font-size: 34px;
-    line-height: 1;
-    font-weight: 950;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .count-box span {
-    margin-top: 2px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 800;
+    font-weight: 850;
   }
 
   .panel {
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    padding: 12px;
-    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
-  }
-
-  .score-editor,
-  .summary-editor {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .score-row,
-  .summary-row {
-    display: grid;
-    grid-template-columns: minmax(70px, 1fr) minmax(0, 224px);
-    align-items: center;
-    gap: 10px;
-    min-height: 52px;
-  }
-
-  .score-row .label,
-  .summary-row .label {
-    min-width: 0;
-    overflow: hidden;
-    font-weight: 900;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .stepper {
-    display: grid;
-    grid-template-columns: 38px 40px minmax(0, 1fr) 40px;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .stepper input,
-  .summary-row input {
-    min-width: 0;
-    width: 100%;
-    height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #f9faf9;
-    color: var(--ink);
-    font-size: 18px;
-    font-weight: 900;
-    outline: none;
-    padding: 0 8px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stepper input:focus,
-  .summary-row input:focus,
-  textarea:focus,
-  select:focus {
-    border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(0, 122, 90, 0.13);
-  }
-
-  .sum-badge {
-    border-radius: 999px;
-    padding: 5px 9px;
-    background: var(--surface-soft);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sum-badge.ok {
-    background: rgba(0, 122, 90, 0.12);
-    color: var(--green);
-  }
-
-  .sum-badge.warn {
-    background: rgba(180, 35, 24, 0.12);
-    color: var(--red);
-  }
-
-  .form-grid {
-    display: grid;
-    gap: 10px;
-  }
-
-  .select-field {
-    width: 132px;
-    height: 40px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #f9faf9;
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 850;
-    outline: none;
-    padding: 0 10px;
+    border-radius: 22px;
+    padding: 14px;
+    margin-bottom: 12px;
   }
 
   .chip-row,
   .tag-row,
   .preset-row {
     display: flex;
-    gap: 7px;
+    gap: 8px;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: 3px;
     scrollbar-width: none;
   }
 
@@ -466,46 +401,347 @@
   .chip,
   .tag {
     flex: 0 0 auto;
-    min-height: 36px;
+    min-height: 38px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: #f9faf9;
-    color: var(--muted);
-    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    padding: 0 13px;
     font-size: 14px;
-    font-weight: 850;
+    font-weight: 900;
   }
 
   .chip.on,
   .tag.on {
-    border-color: var(--green);
-    background: rgba(0, 122, 90, 0.12);
-    color: var(--green);
+    border-color: rgba(251, 248, 239, 0.9);
+    background: var(--tile);
+    color: var(--ink);
+  }
+
+  .multiplier-card {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 184px);
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 10px;
+  }
+
+  .multiplier-copy strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 950;
+  }
+
+  .multiplier-copy span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .score-stepper {
+    grid-template-columns: 38px 40px minmax(0, 1fr) 40px;
+  }
+
+  .stepper button,
+  .counter button {
+    min-width: 0;
+    border-radius: 14px;
+    background: rgba(251, 248, 239, 0.16);
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 950;
+  }
+
+  .stepper input,
+  .score-input,
+  textarea,
+  select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid rgba(251, 248, 239, 0.24);
+    border-radius: 14px;
+    background: rgba(251, 248, 239, 0.94);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .stepper input,
+  .score-input {
+    height: 44px;
+    padding: 0 8px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
+
+  textarea:focus,
+  select:focus,
+  .stepper input:focus,
+  .score-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(215, 168, 79, 0.22);
+  }
+
+  .players-grid,
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .player-card {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    border-radius: 22px;
+    padding: 13px;
+  }
+
+  .player-card.is-dealer {
+    border-color: rgba(215, 168, 79, 0.72);
+  }
+
+  .player-card.is-winner {
+    border-color: rgba(87, 227, 166, 0.76);
+  }
+
+  .player-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .name-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+    padding: 0 0 4px;
+    font-size: 19px;
+    font-weight: 950;
+  }
+
+  .name-input:focus {
+    border-bottom-color: var(--gold);
+  }
+
+  .role-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    border-radius: 999px;
+    background: rgba(251, 248, 239, 0.12);
+    color: var(--muted);
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .badge.dealer {
+    background: rgba(215, 168, 79, 0.22);
+    color: #ffdd90;
+  }
+
+  .badge.winner {
+    background: rgba(25, 169, 120, 0.22);
+    color: #78ecb5;
+  }
+
+  .player-total {
+    margin-top: 6px;
+    font-size: 30px;
+    font-weight: 950;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .player-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 8px 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+  }
+
+  .counter {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 7px;
+    min-height: 50px;
+  }
+
+  .count-box {
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: rgba(251, 248, 239, 0.94);
+    color: var(--ink);
+  }
+
+  .count-box strong {
+    font-size: 26px;
+    font-weight: 950;
+    line-height: 1;
+  }
+
+  .count-box span {
+    color: #68706a;
+    font-size: 11px;
+    font-weight: 850;
+  }
+
+  .winner-button {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 950;
+  }
+
+  .winner-button.on {
+    background: var(--green);
+    color: #fff;
+  }
+
+  .preview-list,
+  .rank-list,
+  .record-list,
+  .hand-list,
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .preview-row,
+  .rank-row,
+  .score-edit-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    border-bottom: 1px solid rgba(251, 248, 239, 0.1);
+  }
+
+  .preview-row:last-child,
+  .rank-row:last-child,
+  .score-edit-row:last-child {
+    border-bottom: 0;
+  }
+
+  .preview-name,
+  .rank-name {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 950;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preview-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .preview-score,
+  .rank-value {
+    font-size: 20px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .details-panel summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .details-panel summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .extra-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .extra-row,
+  .summary-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 218px);
+    align-items: center;
+    gap: 10px;
   }
 
   textarea {
-    width: 100%;
-    min-height: 76px;
+    min-height: 82px;
     resize: vertical;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #f9faf9;
-    color: var(--ink);
+    padding: 12px;
     font-size: 16px;
-    outline: none;
-    padding: 10px 12px;
+  }
+
+  select {
+    height: 42px;
+    padding: 0 10px;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .form-grid {
+    display: grid;
+    gap: 10px;
   }
 
   .action-row {
     display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 9px;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
   }
 
   .button {
-    min-height: 48px;
-    border-radius: 12px;
-    font-weight: 900;
+    min-height: 52px;
+    border-radius: 16px;
+    font-weight: 950;
   }
 
   .button.primary {
@@ -513,13 +749,9 @@
     color: #fff;
   }
 
-  .button.primary:active {
-    background: var(--green-dark);
-  }
-
   .button.secondary {
-    background: var(--surface-soft);
-    color: var(--ink);
+    background: rgba(251, 248, 239, 0.14);
+    color: var(--text);
   }
 
   .button.danger {
@@ -529,24 +761,13 @@
 
   .button.gold {
     background: var(--gold);
-    color: #1d1708;
+    color: #20170a;
   }
 
-  .hand-list,
-  .event-list,
-  .record-list,
-  .rank-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .record-card {
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    padding: 12px;
-    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
+  .record-card,
+  .summary-card {
+    border-radius: 20px;
+    padding: 13px;
   }
 
   .record-head {
@@ -570,35 +791,21 @@
     font-weight: 950;
   }
 
-  .badge {
-    border-radius: 999px;
-    background: rgba(49, 88, 168, 0.12);
-    color: var(--blue);
-    padding: 4px 8px;
-    font-size: 12px;
-    font-weight: 900;
-  }
-
-  .badge.gold {
-    background: rgba(183, 121, 31, 0.14);
-    color: var(--gold);
-  }
-
   .record-time {
     color: var(--muted);
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 850;
     white-space: nowrap;
   }
 
   .delete-small {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: var(--surface-soft);
-    color: var(--muted);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
     font-size: 20px;
-    font-weight: 900;
+    font-weight: 950;
   }
 
   .mini-grid {
@@ -609,8 +816,8 @@
 
   .mini-stat {
     min-width: 0;
-    border-radius: 12px;
-    background: #f9faf9;
+    border-radius: 14px;
+    background: rgba(251, 248, 239, 0.1);
     padding: 8px 9px;
   }
 
@@ -634,25 +841,9 @@
 
   .record-note {
     margin-top: 10px;
-    color: var(--ink);
+    color: var(--text);
     font-size: 15px;
     word-break: break-word;
-  }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .summary-card {
-    min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    padding: 12px;
-    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
   }
 
   .summary-card .name {
@@ -666,56 +857,47 @@
 
   .summary-card .main {
     margin-top: 4px;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 950;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
   .summary-card .sub {
-    margin-top: 3px;
+    margin-top: 4px;
     color: var(--muted);
     font-size: 12px;
     font-weight: 850;
   }
 
-  .rank-row {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 9px;
-    min-height: 42px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .rank-row:last-child {
-    border-bottom: 0;
-  }
-
-  .rank-row .rank {
-    color: var(--muted);
-    font-weight: 950;
-  }
-
-  .rank-row .name {
-    overflow: hidden;
-    font-weight: 950;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .rank-row .value {
-    font-weight: 950;
-    font-variant-numeric: tabular-nums;
-  }
-
   .empty {
-    border: 1px dashed var(--line);
-    border-radius: 14px;
+    border: 1px dashed rgba(251, 248, 239, 0.24);
+    border-radius: 18px;
     color: var(--muted);
     padding: 28px 12px;
     text-align: center;
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 850;
+  }
+
+  .sum-badge {
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: rgba(251, 248, 239, 0.12);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sum-badge.ok {
+    background: rgba(25, 169, 120, 0.2);
+    color: #78ecb5;
+  }
+
+  .sum-badge.warn {
+    background: rgba(224, 77, 63, 0.2);
+    color: #ff9a8f;
   }
 
   .footer {
@@ -723,12 +905,12 @@
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 8;
+    z-index: 9;
     display: flex;
     justify-content: center;
     border-top: 1px solid var(--line);
-    background: rgba(244, 246, 248, 0.92);
-    backdrop-filter: blur(16px);
+    background: rgba(7, 18, 15, 0.86);
+    backdrop-filter: blur(18px);
     padding: 10px 14px calc(10px + var(--safe-bottom));
   }
 
@@ -736,25 +918,25 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    width: min(100%, 692px);
+    width: min(100%, 732px);
   }
 
   .toast {
     position: fixed;
     right: 18px;
-    bottom: calc(86px + var(--safe-bottom));
+    bottom: calc(92px + var(--safe-bottom));
     left: 18px;
     z-index: 20;
     margin: 0 auto;
     max-width: 420px;
     border-radius: 999px;
-    background: rgba(23, 32, 28, 0.92);
-    color: #fff;
+    background: rgba(251, 248, 239, 0.96);
+    color: var(--ink);
     opacity: 0;
     padding: 12px 16px;
     text-align: center;
     font-size: 14px;
-    font-weight: 850;
+    font-weight: 900;
     pointer-events: none;
     transform: translateY(10px);
     transition: opacity 0.2s ease, transform 0.2s ease;
@@ -765,41 +947,59 @@
     transform: translateY(0);
   }
 
-  @media (max-width: 380px) {
+  button:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 430px) {
     body {
       padding-right: 10px;
       padding-left: 10px;
     }
 
     .players-grid,
-    .summary-grid,
-    .mini-grid {
+    .summary-grid {
       grid-template-columns: 1fr;
     }
 
     .score-strip {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .stat-strip {
       grid-template-columns: 1fr;
     }
 
-    .score-row,
+    .hero-main,
+    .multiplier-card,
+    .extra-row,
     .summary-row {
       grid-template-columns: 1fr;
-      gap: 6px;
+    }
+
+    .hero-main {
+      display: grid;
+    }
+
+    .dealer-pill {
+      width: 100%;
+      text-align: left;
     }
   }
 </style>
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <p class="eyebrow" id="gameLabel">今日牌局</p>
-      <h1>白板记账</h1>
+    <div class="brand">
+      <span class="tile-mark" aria-hidden="true"></span>
+      <div>
+        <p class="eyebrow" id="gameLabel">今日牌局</p>
+        <h1>白板记账</h1>
+      </div>
     </div>
-    <button class="icon-button" id="quickCopyBtn" title="复制战报" aria-label="复制战报">⎘</button>
+    <div class="top-actions">
+      <button class="small-button" id="quickCopyBtn">复制</button>
+    </div>
   </header>
 
   <nav class="tabs" aria-label="页面切换">
@@ -811,41 +1011,78 @@
 
   <main>
     <section id="tab-hand" class="active">
-      <div class="score-strip" id="liveTotals"></div>
-
-      <div class="section-title">
-        <h2>本把白板</h2>
-        <span id="nextHandLabel">第 1 把</span>
+      <div class="table-hero">
+        <div class="hero-main">
+          <div class="hero-title">
+            <p class="eyebrow">当前进度</p>
+            <strong id="handTitle">第 1 局 · 第 1 把</strong>
+          </div>
+          <div class="dealer-pill">
+            <span>当前庄家</span>
+            <strong id="currentDealerName">东家</strong>
+          </div>
+        </div>
       </div>
-      <div class="players-grid" id="currentPlayers"></div>
+
+      <div class="score-strip" id="liveTotals"></div>
 
       <div class="panel">
         <div class="panel-head">
-          <h2>本把输赢</h2>
-          <span class="sum-badge ok" id="currentSum">合计 0</span>
+          <h2>庄家与倍数</h2>
+          <span id="ruleLabel">庄赢 8n × 3</span>
         </div>
-        <div class="score-editor" id="currentScores"></div>
+        <div class="chip-row" id="dealerChips"></div>
+        <div class="multiplier-card">
+          <div class="multiplier-copy">
+            <strong>本把倍数 n</strong>
+            <span>按 8n / 1n 自动算分</span>
+          </div>
+          <div class="stepper">
+            <button data-action="multiplier-step" data-step="-1" aria-label="倍数减一">−</button>
+            <input id="multiplierInput" type="text" inputmode="decimal" value="1" aria-label="倍数" />
+            <button data-action="multiplier-step" data-step="1" aria-label="倍数加一">+</button>
+          </div>
+        </div>
       </div>
 
-      <div class="panel" style="margin-top: 12px;">
+      <div class="section-title">
+        <h2>玩家</h2>
+        <span>点赢家，顺手记白板</span>
+      </div>
+      <div class="players-grid" id="playerGrid"></div>
+
+      <div class="panel">
         <div class="panel-head">
-          <h2>胡牌记录</h2>
-          <select class="select-field" id="handCategory" aria-label="本把类型">
-            <option value="普通">普通</option>
-            <option value="自摸">自摸</option>
-            <option value="点炮">点炮</option>
+          <h2>本把算分</h2>
+          <span class="sum-badge ok" id="handSum">合计 0</span>
+        </div>
+        <div class="preview-list" id="scorePreview"></div>
+      </div>
+
+      <details class="panel details-panel" id="extraDetails">
+        <summary>
+          <h2>额外加减分</h2>
+          <span>趣味玩法</span>
+        </summary>
+        <div class="extra-editor" id="extraEditor"></div>
+      </details>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>本把备注</h2>
+          <select id="handCategory" aria-label="本把类型">
+            <option value="胡牌">胡牌</option>
             <option value="流局">流局</option>
             <option value="大牌">大牌</option>
             <option value="趣事">趣事</option>
           </select>
         </div>
         <div class="form-grid">
-          <div class="chip-row" id="handActorChips"></div>
           <div class="tag-row" id="tagPicker"></div>
-          <textarea id="handNote" maxlength="160" placeholder="胡牌、大牌、流局或名场面备注"></textarea>
+          <textarea id="handNote" maxlength="160" placeholder="大牌、笑点、争议或特殊玩法备注"></textarea>
           <div class="action-row">
             <button class="button secondary" id="clearHandBtn">清空本把</button>
-            <button class="button primary" id="saveHandBtn">胡牌/流局，结束本把</button>
+            <button class="button primary" id="saveHandBtn">结束本把</button>
           </div>
         </div>
       </div>
@@ -872,8 +1109,8 @@
       <div class="record-list" id="roundList"></div>
 
       <div class="section-title">
-        <h2>牌局明细</h2>
-        <span id="roundCount">0 把</span>
+        <h2>把数明细</h2>
+        <span id="handCountLabel">0 把</span>
       </div>
       <div class="hand-list" id="handList"></div>
     </section>
@@ -882,7 +1119,7 @@
       <div class="panel">
         <div class="panel-head">
           <h2>事件记录</h2>
-          <select class="select-field" id="eventCategory" aria-label="事件类型">
+          <select id="eventCategory" aria-label="事件类型">
             <option value="趣事">趣事</option>
             <option value="大牌">大牌</option>
             <option value="罚分">罚分</option>
@@ -892,7 +1129,7 @@
         <div class="form-grid">
           <div class="chip-row" id="eventActorChips"></div>
           <div class="preset-row" id="eventPresets"></div>
-          <textarea id="eventText" maxlength="180" placeholder="记录大牌、笑点、争议或罚分"></textarea>
+          <textarea id="eventText" maxlength="180" placeholder="单独记录一条不影响算分的事件"></textarea>
           <button class="button primary" id="addEventBtn">记一笔</button>
         </div>
       </div>
@@ -912,10 +1149,18 @@
           <h2>总输赢修正</h2>
           <span class="sum-badge ok" id="gameSum">合计 0</span>
         </div>
-        <div class="summary-editor" id="totalScoreEditor"></div>
+        <div class="extra-editor" id="totalScoreEditor"></div>
       </div>
 
-      <div class="panel" style="margin-top: 12px;">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>当庄次数</h2>
+          <span id="dealerCountLabel">0 把</span>
+        </div>
+        <div class="rank-list" id="dealerRank"></div>
+      </div>
+
+      <div class="panel">
         <div class="panel-head">
           <h2>白板排行</h2>
           <span id="baibanTotalLabel">0 板</span>
@@ -923,7 +1168,7 @@
         <div class="rank-list" id="baibanRank"></div>
       </div>
 
-      <div class="panel" style="margin-top: 12px;">
+      <div class="panel">
         <div class="panel-head">
           <h2>大牌和趣事</h2>
           <span id="highlightCount">0 条</span>
@@ -931,7 +1176,7 @@
         <div class="record-list" id="highlightList"></div>
       </div>
 
-      <button class="button gold" id="copySummaryBtn" style="width: 100%; margin-top: 12px;">复制战报</button>
+      <button class="button gold" id="copySummaryBtn" style="width: 100%;">复制战报</button>
     </section>
   </main>
 
@@ -947,20 +1192,22 @@
 <script>
 'use strict';
 
-const STORAGE_KEY = 'mahjong-baiban-v2';
-const LEGACY_STORAGE_KEY = 'mahjong-baiban-v1';
+const STORAGE_KEY = 'mahjong-baiban-v3';
+const STORAGE_KEY_V2 = 'mahjong-baiban-v2';
+const STORAGE_KEY_V1 = 'mahjong-baiban-v1';
 const DEFAULT_NAMES = ['东家', '南家', '西家', '北家'];
-const TAGS = ['自摸', '点炮', '清一色', '七对', '对对胡', '杠上花', '海底捞月', '大三元', '小三元', '字一色'];
+const TAGS = ['清一色', '七对', '对对胡', '杠上花', '海底捞月', '大三元', '小三元', '字一色'];
 const EVENT_PRESETS = ['清一色', '七对', '杠上花', '海底捞月', '大三元', '全场爆笑'];
 
 const $ = (id) => document.getElementById(id);
 
-function createCurrentHand() {
+function createCurrentHand(dealerIndex = 0) {
   return {
     baiban: [0, 0, 0, 0],
-    scores: [0, 0, 0, 0],
-    actorIndex: -1,
-    category: '普通',
+    winnerIndex: dealerIndex,
+    multiplier: 1,
+    extraScores: [0, 0, 0, 0],
+    category: '胡牌',
     tags: [],
     note: ''
   };
@@ -968,10 +1215,11 @@ function createCurrentHand() {
 
 function defaultState() {
   return {
-    version: 2,
+    version: 3,
     startedAt: Date.now(),
     players: DEFAULT_NAMES.map((name) => ({ name, totalScore: 0 })),
-    current: createCurrentHand(),
+    currentDealerIndex: 0,
+    current: createCurrentHand(0),
     hands: [],
     rounds: [],
     events: [],
@@ -983,69 +1231,73 @@ let state = loadState() || defaultState();
 let activeTab = 'hand';
 
 function loadState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) {
+  for (const key of [STORAGE_KEY, STORAGE_KEY_V2, STORAGE_KEY_V1]) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
     try {
-      return normalizeState(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      if (key === STORAGE_KEY_V1) return migrateV1(parsed);
+      return normalizeState(parsed);
     } catch (error) {
-      return null;
+      continue;
     }
   }
+  return null;
+}
 
-  const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-  if (!legacyRaw) return null;
+function migrateV1(legacy) {
+  if (!legacy.players || legacy.players.length !== 4) return null;
+  const migrated = defaultState();
+  migrated.startedAt = legacy.startedAt || Date.now();
+  migrated.players = legacy.players.map((player, index) => ({
+    name: String(player.name || DEFAULT_NAMES[index]).slice(0, 12),
+    totalScore: Number(player.score) || 0
+  }));
 
-  try {
-    const legacy = JSON.parse(legacyRaw);
-    if (!legacy.players || legacy.players.length !== 4) return null;
-    const migrated = defaultState();
-    migrated.startedAt = legacy.startedAt || Date.now();
-    migrated.players = legacy.players.map((player, index) => ({
-      name: player.name || DEFAULT_NAMES[index],
-      totalScore: Number(player.score) || 0
-    }));
-
-    const hasLegacyHand = legacy.players.some((player) => Number(player.baiban) || Number(player.score));
-    if (hasLegacyHand) {
-      migrated.hands.push({
-        id: makeId(),
-        no: 1,
-        roundNo: 1,
-        ts: migrated.startedAt,
-        baiban: legacy.players.map((player) => Number(player.baiban) || 0),
-        scores: legacy.players.map((player) => Number(player.score) || 0),
-        actorIndex: -1,
-        category: '普通',
-        tags: ['旧版迁移'],
-        note: '旧版汇总'
-      });
-    }
-
-    migrated.events = (legacy.events || []).map((event) => ({
+  const hasHand = legacy.players.some((player) => Number(player.baiban) || Number(player.score));
+  if (hasHand) {
+    const scores = legacy.players.map((player) => Number(player.score) || 0);
+    migrated.hands.push({
       id: makeId(),
-      ts: event.ts || Date.now(),
-      playerIndex: Number.isInteger(event.playerIndex) ? event.playerIndex : -1,
-      category: '趣事',
-      text: event.text || ''
-    })).filter((event) => event.text.trim());
-
-    return migrated;
-  } catch (error) {
-    return null;
+      no: 1,
+      roundNo: 1,
+      ts: migrated.startedAt,
+      dealerIndex: 0,
+      winnerIndex: -1,
+      multiplier: 1,
+      baiban: legacy.players.map((player) => Number(player.baiban) || 0),
+      baseScores: [...scores],
+      extraScores: [0, 0, 0, 0],
+      scores,
+      category: '旧版迁移',
+      tags: [],
+      note: '旧版汇总'
+    });
   }
+
+  migrated.events = (legacy.events || []).map((event) => ({
+    id: makeId(),
+    ts: event.ts || Date.now(),
+    playerIndex: normalizePlayerIndex(event.playerIndex),
+    category: '趣事',
+    text: String(event.text || '').slice(0, 180)
+  })).filter((event) => event.text.trim());
+  return migrated;
 }
 
 function normalizeState(input) {
   const base = defaultState();
   const next = { ...base, ...input };
-  next.version = 2;
+  next.version = 3;
   next.players = Array.isArray(input.players) && input.players.length === 4
     ? input.players.map((player, index) => ({
       name: String(player.name || DEFAULT_NAMES[index]).slice(0, 12),
       totalScore: Number(player.totalScore) || 0
     }))
     : base.players;
-  next.current = normalizeCurrent(input.current);
+  next.currentDealerIndex = normalizePlayerIndex(input.currentDealerIndex);
+  if (next.currentDealerIndex < 0) next.currentDealerIndex = 0;
+  next.current = normalizeCurrent(input.current, next.currentDealerIndex);
   next.hands = Array.isArray(input.hands) ? input.hands.map(normalizeHand).filter(Boolean) : [];
   next.rounds = Array.isArray(input.rounds) ? input.rounds.map(normalizeRound).filter(Boolean) : [];
   next.events = Array.isArray(input.events) ? input.events.map(normalizeEvent).filter(Boolean) : [];
@@ -1053,14 +1305,16 @@ function normalizeState(input) {
   return next;
 }
 
-function normalizeCurrent(current) {
-  const base = createCurrentHand();
+function normalizeCurrent(current, dealerIndex) {
+  const base = createCurrentHand(dealerIndex);
   if (!current) return base;
+  const winnerIndex = current.category === '流局' ? -1 : normalizePlayerIndex(current.winnerIndex ?? current.actorIndex ?? dealerIndex);
   return {
     baiban: normalizeNumberArray(current.baiban),
-    scores: normalizeNumberArray(current.scores),
-    actorIndex: normalizePlayerIndex(current.actorIndex),
-    category: current.category || '普通',
+    winnerIndex,
+    multiplier: Math.max(0, Number(current.multiplier) || 1),
+    extraScores: normalizeNumberArray(current.extraScores),
+    category: current.category || (winnerIndex < 0 ? '流局' : '胡牌'),
     tags: Array.isArray(current.tags) ? current.tags.map(String).slice(0, 12) : [],
     note: String(current.note || '').slice(0, 160)
   };
@@ -1068,15 +1322,22 @@ function normalizeCurrent(current) {
 
 function normalizeHand(hand) {
   if (!hand) return null;
+  const scores = normalizeNumberArray(hand.scores);
+  const dealerIndex = normalizePlayerIndex(hand.dealerIndex ?? hand.bankerIndex);
+  const winnerIndex = normalizePlayerIndex(hand.winnerIndex ?? hand.actorIndex);
   return {
     id: hand.id || makeId(),
     no: Number(hand.no) || 1,
     roundNo: Number(hand.roundNo) || 1,
     ts: Number(hand.ts) || Date.now(),
+    dealerIndex: dealerIndex >= 0 ? dealerIndex : 0,
+    winnerIndex,
+    multiplier: Math.max(0, Number(hand.multiplier) || 1),
     baiban: normalizeNumberArray(hand.baiban),
-    scores: normalizeNumberArray(hand.scores),
-    actorIndex: normalizePlayerIndex(hand.actorIndex),
-    category: hand.category || '普通',
+    baseScores: normalizeNumberArray(hand.baseScores || scores),
+    extraScores: normalizeNumberArray(hand.extraScores),
+    scores,
+    category: hand.category || (winnerIndex < 0 ? '流局' : '胡牌'),
     tags: Array.isArray(hand.tags) ? hand.tags.map(String).slice(0, 12) : [],
     note: String(hand.note || '').slice(0, 160)
   };
@@ -1128,23 +1389,31 @@ function makeSnapshot() {
   return {
     startedAt: state.startedAt,
     players: state.players.map((player) => ({ ...player })),
-    current: {
-      ...state.current,
-      baiban: [...state.current.baiban],
-      scores: [...state.current.scores],
-      tags: [...state.current.tags]
-    },
-    hands: state.hands.map((hand) => ({
-      ...hand,
-      baiban: [...hand.baiban],
-      scores: [...hand.scores],
-      tags: [...hand.tags]
-    })),
-    rounds: state.rounds.map((round) => ({
-      ...round,
-      scores: [...round.scores]
-    })),
+    currentDealerIndex: state.currentDealerIndex,
+    current: cloneCurrent(state.current),
+    hands: state.hands.map(cloneHand),
+    rounds: state.rounds.map((round) => ({ ...round, scores: [...round.scores] })),
     events: state.events.map((event) => ({ ...event }))
+  };
+}
+
+function cloneCurrent(current) {
+  return {
+    ...current,
+    baiban: [...current.baiban],
+    extraScores: [...current.extraScores],
+    tags: [...current.tags]
+  };
+}
+
+function cloneHand(hand) {
+  return {
+    ...hand,
+    baiban: [...hand.baiban],
+    baseScores: [...hand.baseScores],
+    extraScores: [...hand.extraScores],
+    scores: [...hand.scores],
+    tags: [...hand.tags]
   };
 }
 
@@ -1156,22 +1425,11 @@ function pushHistory(snapshot = makeSnapshot()) {
 function restoreSnapshot(snapshot) {
   state.startedAt = snapshot.startedAt;
   state.players = snapshot.players.map((player) => ({ ...player }));
-  state.current = {
-    ...snapshot.current,
-    baiban: [...snapshot.current.baiban],
-    scores: [...snapshot.current.scores],
-    tags: [...snapshot.current.tags]
-  };
-  state.hands = snapshot.hands.map((hand) => ({
-    ...hand,
-    baiban: [...hand.baiban],
-    scores: [...hand.scores],
-    tags: [...hand.tags]
-  }));
-  state.rounds = (snapshot.rounds || []).map((round) => ({
-    ...round,
-    scores: [...round.scores]
-  }));
+  state.currentDealerIndex = normalizePlayerIndex(snapshot.currentDealerIndex);
+  if (state.currentDealerIndex < 0) state.currentDealerIndex = 0;
+  state.current = cloneCurrent(snapshot.current);
+  state.hands = snapshot.hands.map(cloneHand);
+  state.rounds = (snapshot.rounds || []).map((round) => ({ ...round, scores: [...round.scores] }));
   state.events = snapshot.events.map((event) => ({ ...event }));
 }
 
@@ -1183,9 +1441,11 @@ function renderAll() {
   renderHeader();
   renderTabs();
   renderLiveTotals();
-  renderCurrentPlayers();
-  renderCurrentScores();
+  renderDealerControls();
+  renderPlayerGrid();
   renderHandForm();
+  renderExtraEditor();
+  renderScorePreview();
   renderRoundStats();
   renderRoundControls();
   renderRoundList();
@@ -1198,7 +1458,8 @@ function renderAll() {
 function renderHeader() {
   const started = new Date(state.startedAt);
   $('gameLabel').textContent = `${started.getMonth() + 1}/${started.getDate()} 开局 · ${state.hands.length} 把 · ${state.rounds.length} 局`;
-  $('nextHandLabel').textContent = `第 ${currentRoundNo()} 局 · 第 ${nextHandNo()} 把`;
+  $('handTitle').textContent = `第 ${currentRoundNo()} 局 · 第 ${nextHandNo()} 把`;
+  $('currentDealerName').textContent = state.players[state.currentDealerIndex].name;
 }
 
 function renderTabs() {
@@ -1219,27 +1480,52 @@ function renderLiveTotals() {
   `).join('');
 }
 
-function renderCurrentPlayers() {
-  const grid = $('currentPlayers');
+function renderDealerControls() {
+  $('dealerChips').innerHTML = state.players.map((player, index) => `
+    <button class="chip ${state.currentDealerIndex === index ? 'on' : ''}" data-index="${index}">
+      ${escapeHtml(player.name)}
+    </button>
+  `).join('');
+  $('multiplierInput').value = inputValue(state.current.multiplier) || '1';
+  $('ruleLabel').textContent = state.current.winnerIndex === state.currentDealerIndex
+    ? '庄赢：闲家各付 8n'
+    : state.current.winnerIndex >= 0
+      ? '闲赢：庄付 8n，闲家各付 1n'
+      : '流局：只记额外加减分';
+}
+
+function renderPlayerGrid() {
+  const grid = $('playerGrid');
   grid.innerHTML = state.players.map((player, index) => {
+    const isDealer = state.currentDealerIndex === index;
+    const isWinner = state.current.winnerIndex === index;
     const totalBaiban = getTotalBaiban(index);
-    const currentBaiban = state.current.baiban[index];
-    const isCurrentLeader = currentBaiban > 0 && currentBaiban === Math.max(...state.current.baiban);
+    const dealerCount = getDealerCount(index);
     return `
-      <article class="player-card">
-        <input class="name-input" data-index="${index}" maxlength="12" value="${escapeHtml(player.name)}" aria-label="玩家姓名" />
+      <article class="player-card ${isDealer ? 'is-dealer' : ''} ${isWinner ? 'is-winner' : ''}">
+        <div class="player-top">
+          <input class="name-input" data-index="${index}" maxlength="12" value="${escapeHtml(player.name)}" aria-label="玩家姓名" />
+          <div class="role-badges">
+            ${isDealer ? '<span class="badge dealer">庄</span>' : ''}
+            ${isWinner ? '<span class="badge winner">胡</span>' : ''}
+          </div>
+        </div>
+        <div class="player-total ${scoreClass(player.totalScore)}">${formatSigned(player.totalScore)}</div>
         <div class="player-meta">
-          <span>${formatSigned(player.totalScore)}</span>
+          <span>${dealerCount} 把庄</span>
           <span>本场 ${totalBaiban} 板</span>
         </div>
         <div class="counter">
           <button data-action="baiban-minus" data-index="${index}" aria-label="白板减一">−</button>
           <div class="count-box">
-            <strong class="${isCurrentLeader ? 'gold' : ''}">${currentBaiban}</strong>
+            <strong>${state.current.baiban[index]}</strong>
             <span>本把白板</span>
           </div>
           <button data-action="baiban-plus" data-index="${index}" aria-label="白板加一">+</button>
         </div>
+        <button class="winner-button ${isWinner ? 'on' : ''}" data-action="winner" data-index="${index}">
+          ${isWinner ? '本把赢家' : '设为赢家'}
+        </button>
       </article>
     `;
   }).join('');
@@ -1255,11 +1541,7 @@ function renderCurrentPlayers() {
         input.value = nextName;
         return;
       }
-      if (input.dataset.snapshot) {
-        pushHistory(JSON.parse(input.dataset.snapshot));
-      } else {
-        pushHistory();
-      }
+      pushHistory(input.dataset.snapshot ? JSON.parse(input.dataset.snapshot) : undefined);
       state.players[index].name = nextName.slice(0, 12);
       saveState();
       renderAll();
@@ -1267,40 +1549,27 @@ function renderCurrentPlayers() {
   });
 }
 
-function renderCurrentScores() {
-  const editor = $('currentScores');
-  editor.innerHTML = state.players.map((player, index) => `
-    <div class="score-row">
-      <span class="label">${escapeHtml(player.name)}</span>
-      <div class="stepper">
-        <button data-action="score-sign" data-index="${index}" aria-label="切换正负">±</button>
-        <button data-action="score-step" data-index="${index}" data-step="-10" aria-label="减十分">−</button>
-        <input type="text" inputmode="decimal" pattern="-?[0-9]*" data-index="${index}" value="${inputValue(state.current.scores[index])}" aria-label="${escapeHtml(player.name)}本把输赢" />
-        <button data-action="score-step" data-index="${index}" data-step="10" aria-label="加十分">+</button>
+function renderScorePreview() {
+  const baseScores = computeBaseScores(state.currentDealerIndex, state.current.winnerIndex, state.current.multiplier);
+  const scores = computeCurrentScores();
+  const sum = scores.reduce((total, score) => total + score, 0);
+  const badge = $('handSum');
+  badge.textContent = `合计 ${formatSigned(sum)}`;
+  badge.className = `sum-badge ${sum === 0 ? 'ok' : 'warn'}`;
+
+  $('scorePreview').innerHTML = state.players.map((player, index) => {
+    const role = getRoleLabel(index);
+    const extra = state.current.extraScores[index] || 0;
+    return `
+      <div class="preview-row">
+        <div class="preview-name">
+          ${escapeHtml(player.name)}
+          <span class="preview-sub">${role} · 基础 ${formatSigned(baseScores[index])}${extra ? ` · 额外 ${formatSigned(extra)}` : ''}</span>
+        </div>
+        <span class="preview-score ${scoreClass(scores[index])}">${formatSigned(scores[index])}</span>
       </div>
-    </div>
-  `).join('');
-
-  editor.querySelectorAll('input').forEach((input) => {
-    input.addEventListener('focus', () => {
-      input.dataset.snapshot = JSON.stringify(makeSnapshot());
-    });
-    input.addEventListener('input', () => {
-      const index = Number(input.dataset.index);
-      state.current.scores[index] = parseScore(input.value);
-      saveState();
-      updateCurrentSum();
-    });
-    input.addEventListener('change', () => {
-      const previous = input.dataset.snapshot ? JSON.parse(input.dataset.snapshot) : null;
-      if (previous && previous.current.scores[Number(input.dataset.index)] !== state.current.scores[Number(input.dataset.index)]) {
-        pushHistory(previous);
-      }
-      updateCurrentSum();
-    });
-  });
-
-  updateCurrentSum();
+    `;
+  }).join('');
 }
 
 function renderHandForm() {
@@ -1308,40 +1577,31 @@ function renderHandForm() {
   if (document.activeElement !== $('handNote')) {
     $('handNote').value = state.current.note;
   }
+  $('tagPicker').innerHTML = [
+    `<button class="tag ${state.current.winnerIndex < 0 ? 'on' : ''}" data-action="draw">流局</button>`,
+    ...TAGS.map((tag) => `<button class="tag ${state.current.tags.includes(tag) ? 'on' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`)
+  ].join('');
+}
 
-  $('handActorChips').innerHTML = actorButtonsHtml(state.current.actorIndex);
-  $('handActorChips').querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      state.current.actorIndex = Number(chip.dataset.index);
-      saveState();
-      renderHandForm();
-    });
-  });
-
-  $('tagPicker').innerHTML = TAGS.map((tag) => `
-    <button class="tag ${state.current.tags.includes(tag) ? 'on' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>
+function renderExtraEditor() {
+  $('extraEditor').innerHTML = state.players.map((player, index) => `
+    <div class="extra-row">
+      <span class="preview-name">${escapeHtml(player.name)}</span>
+      <div class="stepper score-stepper">
+        <button data-action="extra-sign" data-index="${index}" aria-label="切换正负">±</button>
+        <button data-action="extra-step" data-index="${index}" data-step="-1" aria-label="额外减一">−</button>
+        <input class="score-input" type="text" inputmode="decimal" pattern="-?[0-9]*" data-index="${index}" value="${inputValue(state.current.extraScores[index])}" aria-label="${escapeHtml(player.name)}额外加减分" />
+        <button data-action="extra-step" data-index="${index}" data-step="1" aria-label="额外加一">+</button>
+      </div>
+    </div>
   `).join('');
-  $('tagPicker').querySelectorAll('.tag').forEach((tagButton) => {
-    tagButton.addEventListener('click', () => {
-      const tag = tagButton.dataset.tag;
-      const index = state.current.tags.indexOf(tag);
-      if (index >= 0) {
-        state.current.tags.splice(index, 1);
-      } else {
-        state.current.tags.push(tag);
-      }
-      saveState();
-      renderHandForm();
-    });
-  });
 }
 
 function renderRoundStats() {
-  const currentHands = getCurrentRoundHands().length;
   const html = buildStatsHtml();
   $('roundStats').innerHTML = html;
   $('gameStats').innerHTML = html;
-  $('currentRoundLabel').textContent = `第 ${currentRoundNo()} 局进行中 · 已 ${currentHands} 把`;
+  $('currentRoundLabel').textContent = `第 ${currentRoundNo()} 局进行中 · 已 ${getCurrentRoundHands().length} 把`;
 }
 
 function renderRoundControls() {
@@ -1349,13 +1609,6 @@ function renderRoundControls() {
   $('roundLoserChips').innerHTML = state.players.map((player, index) => `
     <button class="chip ${selected === index ? 'on' : ''}" data-index="${index}">${escapeHtml(player.name)}</button>
   `).join('');
-
-  $('roundLoserChips').querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      $('roundLoserChips').dataset.selected = chip.dataset.index;
-      renderRoundControls();
-    });
-  });
 }
 
 function renderRoundList() {
@@ -1365,7 +1618,6 @@ function renderRoundList() {
     list.innerHTML = '<div class="empty">还没有结束的局</div>';
     return;
   }
-
   list.innerHTML = [...state.rounds].reverse().map((round) => {
     const loser = round.loserIndex >= 0 ? state.players[round.loserIndex].name : '未选择';
     return `
@@ -1376,7 +1628,7 @@ function renderRoundList() {
             <span class="badge">${escapeHtml(loser)} 输光</span>
             <span class="badge">${round.handCount} 把</span>
           </div>
-          <div style="display:flex; align-items:center; gap:7px;">
+          <div style="display:flex;align-items:center;gap:7px;">
             <span class="record-time">${formatTime(round.ts)}</span>
             <button class="delete-small" data-action="delete-round" data-id="${round.id}" aria-label="删除本局">×</button>
           </div>
@@ -1385,7 +1637,7 @@ function renderRoundList() {
           ${state.players.map((player, index) => `
             <div class="mini-stat">
               <span>${escapeHtml(player.name)}</span>
-              <strong><span class="${scoreClass(round.scores[index])}">${formatSigned(round.scores[index])}</span></strong>
+              <strong class="${scoreClass(round.scores[index])}">${formatSigned(round.scores[index])}</strong>
             </div>
           `).join('')}
         </div>
@@ -1396,26 +1648,26 @@ function renderRoundList() {
 }
 
 function renderHandList() {
-  $('roundCount').textContent = `${state.hands.length} 把`;
+  $('handCountLabel').textContent = `${state.hands.length} 把`;
   const list = $('handList');
   if (state.hands.length === 0) {
-    list.innerHTML = '<div class="empty">还没有保存的牌局</div>';
+    list.innerHTML = '<div class="empty">还没有结束的把</div>';
     return;
   }
-
   list.innerHTML = [...state.hands].reverse().map((hand) => {
-    const actor = hand.actorIndex >= 0 ? state.players[hand.actorIndex].name : '全场';
-    const badges = [hand.category, ...hand.tags].filter(Boolean);
+    const dealer = state.players[hand.dealerIndex].name;
+    const winner = hand.winnerIndex >= 0 ? state.players[hand.winnerIndex].name : '流局';
     return `
       <article class="record-card">
         <div class="record-head">
           <div class="record-title">
             <strong>第 ${hand.no} 把</strong>
-            <span class="badge">第 ${hand.roundNo || 1} 局</span>
-            <span class="badge">${escapeHtml(actor)}</span>
-            ${badges.map((badge) => `<span class="badge ${badge === '大牌' ? 'gold' : ''}">${escapeHtml(badge)}</span>`).join('')}
+            <span class="badge">第 ${hand.roundNo} 局</span>
+            <span class="badge dealer">${escapeHtml(dealer)} 庄</span>
+            <span class="badge winner">${escapeHtml(winner)}</span>
+            <span class="badge">n=${formatNumber(hand.multiplier)}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:7px;">
+          <div style="display:flex;align-items:center;gap:7px;">
             <span class="record-time">${formatTime(hand.ts)}</span>
             <button class="delete-small" data-action="delete-hand" data-id="${hand.id}" aria-label="删除本把">×</button>
           </div>
@@ -1428,33 +1680,18 @@ function renderHandList() {
             </div>
           `).join('')}
         </div>
-        ${hand.note ? `<p class="record-note">${escapeHtml(hand.note)}</p>` : ''}
+        ${hand.note || hand.tags.length ? `<p class="record-note">${escapeHtml([...hand.tags, hand.note].filter(Boolean).join(' · '))}</p>` : ''}
       </article>
     `;
   }).join('');
 }
 
 function renderEventForm() {
-  $('eventActorChips').innerHTML = actorButtonsHtml(getSelectedEventActor());
-  $('eventActorChips').querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      $('eventActorChips').dataset.selected = chip.dataset.index;
-      renderEventForm();
-    });
-  });
-
+  const selected = getSelectedEventActor();
+  $('eventActorChips').innerHTML = actorButtonsHtml(selected);
   $('eventPresets').innerHTML = EVENT_PRESETS.map((preset) => `
     <button class="tag" data-preset="${escapeHtml(preset)}">${escapeHtml(preset)}</button>
   `).join('');
-  $('eventPresets').querySelectorAll('[data-preset]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const textarea = $('eventText');
-      textarea.value = textarea.value.trim()
-        ? `${textarea.value.trim()} · ${button.dataset.preset}`
-        : button.dataset.preset;
-      textarea.focus();
-    });
-  });
 }
 
 function renderEventList() {
@@ -1464,7 +1701,6 @@ function renderEventList() {
     list.innerHTML = '<div class="empty">还没有单独事件</div>';
     return;
   }
-
   list.innerHTML = [...state.events].reverse().map((event) => {
     const actor = event.playerIndex >= 0 ? state.players[event.playerIndex].name : '全场';
     return `
@@ -1472,9 +1708,9 @@ function renderEventList() {
         <div class="record-head">
           <div class="record-title">
             <strong>${escapeHtml(actor)}</strong>
-            <span class="badge ${event.category === '大牌' ? 'gold' : ''}">${escapeHtml(event.category)}</span>
+            <span class="badge ${event.category === '大牌' ? 'dealer' : ''}">${escapeHtml(event.category)}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:7px;">
+          <div style="display:flex;align-items:center;gap:7px;">
             <span class="record-time">${formatTime(event.ts)}</span>
             <button class="delete-small" data-action="delete-event" data-id="${event.id}" aria-label="删除事件">×</button>
           </div>
@@ -1488,6 +1724,7 @@ function renderEventList() {
 function renderSummary() {
   renderSummaryCards();
   renderTotalScoreEditor();
+  renderDealerRank();
   renderBaibanRank();
   renderHighlights();
 }
@@ -1496,71 +1733,51 @@ function renderSummaryCards() {
   const sorted = state.players
     .map((player, index) => ({ ...player, index }))
     .sort((a, b) => b.totalScore - a.totalScore);
-
   $('summaryCards').innerHTML = sorted.map((player) => `
     <article class="summary-card">
       <div class="name">${escapeHtml(player.name)}</div>
       <div class="main ${scoreClass(player.totalScore)}">${formatSigned(player.totalScore)}</div>
-      <div class="sub">${getTotalBaiban(player.index)} 板 · ${getBigHandCount(player.index)} 次大牌</div>
+      <div class="sub">${getDealerCount(player.index)} 把庄 · ${getTotalBaiban(player.index)} 板</div>
     </article>
   `).join('');
   updateGameSum();
 }
 
 function renderTotalScoreEditor() {
-  const editor = $('totalScoreEditor');
-  editor.innerHTML = state.players.map((player, index) => `
+  $('totalScoreEditor').innerHTML = state.players.map((player, index) => `
     <div class="summary-row">
-      <span class="label">${escapeHtml(player.name)}</span>
-      <div class="stepper">
+      <span class="preview-name">${escapeHtml(player.name)}</span>
+      <div class="stepper score-stepper">
         <button data-action="total-sign" data-index="${index}" aria-label="切换正负">±</button>
         <button data-action="total-step" data-index="${index}" data-step="-10" aria-label="减十分">−</button>
-        <input type="text" inputmode="decimal" pattern="-?[0-9]*" data-index="${index}" value="${inputValue(player.totalScore)}" aria-label="${escapeHtml(player.name)}总输赢" />
+        <input class="score-input" type="text" inputmode="decimal" pattern="-?[0-9]*" data-index="${index}" value="${inputValue(state.players[index].totalScore)}" aria-label="${escapeHtml(player.name)}总输赢" />
         <button data-action="total-step" data-index="${index}" data-step="10" aria-label="加十分">+</button>
       </div>
     </div>
   `).join('');
+}
 
-  editor.querySelectorAll('input').forEach((input) => {
-    input.addEventListener('focus', () => {
-      input.dataset.snapshot = JSON.stringify(makeSnapshot());
-    });
-    input.addEventListener('input', () => {
-      const index = Number(input.dataset.index);
-      state.players[index].totalScore = parseScore(input.value);
-      saveState();
-      updateGameSum();
-      renderLiveTotals();
-    });
-    input.addEventListener('change', () => {
-      const index = Number(input.dataset.index);
-      const nextValue = parseScore(input.value);
-      const previous = input.dataset.snapshot ? JSON.parse(input.dataset.snapshot) : null;
-      if (previous && previous.players[index].totalScore !== nextValue) {
-        pushHistory(previous);
-      } else if (!previous && state.players[index].totalScore !== nextValue) {
-        pushHistory();
-      }
-      state.players[index].totalScore = nextValue;
-      saveState();
-      renderSummary();
-      renderLiveTotals();
-      renderCurrentPlayers();
-    });
-  });
+function renderDealerRank() {
+  const totals = state.players.map((player, index) => ({ name: player.name, count: getDealerCount(index) }))
+    .sort((a, b) => b.count - a.count);
+  $('dealerCountLabel').textContent = `${state.hands.length} 把`;
+  $('dealerRank').innerHTML = totals.map((player, index) => `
+    <div class="rank-row">
+      <span class="rank-name">${index + 1}. ${escapeHtml(player.name)}</span>
+      <span class="rank-value ${index === 0 && player.count > 0 ? 'gold' : ''}">${player.count} 把</span>
+    </div>
+  `).join('');
 }
 
 function renderBaibanRank() {
-  const totals = state.players
-    .map((player, index) => ({ name: player.name, total: getTotalBaiban(index) }))
+  const totals = state.players.map((player, index) => ({ name: player.name, total: getTotalBaiban(index) }))
     .sort((a, b) => b.total - a.total);
   const grandTotal = totals.reduce((sum, player) => sum + player.total, 0);
   $('baibanTotalLabel').textContent = `${grandTotal} 板`;
   $('baibanRank').innerHTML = totals.map((player, index) => `
     <div class="rank-row">
-      <span class="rank">${index + 1}</span>
-      <span class="name">${escapeHtml(player.name)}</span>
-      <span class="value ${index === 0 && player.total > 0 ? 'gold' : ''}">${player.total} 板</span>
+      <span class="rank-name">${index + 1}. ${escapeHtml(player.name)}</span>
+      <span class="rank-value ${index === 0 && player.total > 0 ? 'gold' : ''}">${player.total} 板</span>
     </div>
   `).join('');
 }
@@ -1573,13 +1790,12 @@ function renderHighlights() {
     list.innerHTML = '<div class="empty">还没有大牌或趣事</div>';
     return;
   }
-
   list.innerHTML = highlights.map((item) => `
     <article class="record-card">
       <div class="record-head">
         <div class="record-title">
           <strong>${escapeHtml(item.title)}</strong>
-          <span class="badge ${item.category === '大牌' ? 'gold' : ''}">${escapeHtml(item.category)}</span>
+          <span class="badge">${escapeHtml(item.category)}</span>
         </div>
         <span class="record-time">${formatTime(item.ts)}</span>
       </div>
@@ -1589,27 +1805,45 @@ function renderHighlights() {
 }
 
 function actorButtonsHtml(selectedIndex) {
-  const allClass = selectedIndex === -1 ? 'chip on' : 'chip';
   return `
-    <button class="${allClass}" data-index="-1">全场</button>
+    <button class="chip ${selectedIndex === -1 ? 'on' : ''}" data-index="-1">全场</button>
     ${state.players.map((player, index) => `
       <button class="chip ${selectedIndex === index ? 'on' : ''}" data-index="${index}">${escapeHtml(player.name)}</button>
     `).join('')}
   `;
 }
 
-function updateCurrentSum() {
-  const total = state.current.scores.reduce((sum, score) => sum + score, 0);
-  const badge = $('currentSum');
-  badge.textContent = `合计 ${formatSigned(total)}`;
-  badge.className = `sum-badge ${total === 0 ? 'ok' : 'warn'}`;
+function computeBaseScores(dealerIndex, winnerIndex, multiplier) {
+  const n = Math.max(0, Number(multiplier) || 0);
+  const scores = [0, 0, 0, 0];
+  if (winnerIndex < 0) return scores;
+  if (winnerIndex === dealerIndex) {
+    scores[dealerIndex] = 24 * n;
+    scores.forEach((_, index) => {
+      if (index !== dealerIndex) scores[index] = -8 * n;
+    });
+    return scores;
+  }
+  scores[winnerIndex] = 10 * n;
+  scores[dealerIndex] = -8 * n;
+  scores.forEach((_, index) => {
+    if (index !== winnerIndex && index !== dealerIndex) scores[index] = -1 * n;
+  });
+  return scores;
 }
 
-function updateGameSum() {
-  const total = state.players.reduce((sum, player) => sum + player.totalScore, 0);
-  const badge = $('gameSum');
-  badge.textContent = `合计 ${formatSigned(total)}`;
-  badge.className = `sum-badge ${total === 0 ? 'ok' : 'warn'}`;
+function computeCurrentScores() {
+  const baseScores = computeBaseScores(state.currentDealerIndex, state.current.winnerIndex, state.current.multiplier);
+  return baseScores.map((score, index) => score + (state.current.extraScores[index] || 0));
+}
+
+function getRoleLabel(index) {
+  if (state.current.winnerIndex < 0) return index === state.currentDealerIndex ? '庄家' : '闲家';
+  const roles = [];
+  if (index === state.currentDealerIndex) roles.push('庄家');
+  else roles.push('闲家');
+  if (index === state.current.winnerIndex) roles.push('赢家');
+  return roles.join(' · ');
 }
 
 function getSelectedEventActor() {
@@ -1638,11 +1872,10 @@ function currentRoundNo() {
 
 function getCurrentRoundHands() {
   const roundNo = currentRoundNo();
-  return state.hands.filter((hand) => (Number(hand.roundNo) || 1) === roundNo);
+  return state.hands.filter((hand) => Number(hand.roundNo) === roundNo);
 }
 
 function buildStatsHtml() {
-  const currentHands = getCurrentRoundHands().length;
   return `
     <div class="stat-card">
       <span>已结束把数</span>
@@ -1654,7 +1887,7 @@ function buildStatsHtml() {
     </div>
     <div class="stat-card">
       <span>当前局/把</span>
-      <strong>${currentRoundNo()}局 ${currentHands}把</strong>
+      <strong>${currentRoundNo()}局 ${getCurrentRoundHands().length}把</strong>
     </div>
   `;
 }
@@ -1663,27 +1896,23 @@ function getTotalBaiban(playerIndex) {
   return state.hands.reduce((sum, hand) => sum + (Number(hand.baiban[playerIndex]) || 0), 0);
 }
 
-function getBigHandCount(playerIndex) {
-  return state.hands.filter((hand) => {
-    const related = hand.actorIndex === playerIndex || hand.actorIndex === -1;
-    return related && (hand.category === '大牌' || hand.tags.some((tag) => ['清一色', '大三元', '小三元', '字一色'].includes(tag)));
-  }).length + state.events.filter((event) => event.playerIndex === playerIndex && event.category === '大牌').length;
+function getDealerCount(playerIndex) {
+  return state.hands.filter((hand) => hand.dealerIndex === playerIndex).length;
 }
 
 function getHighlights() {
   const handHighlights = state.hands
     .filter((hand) => hand.note || hand.tags.length || hand.category === '大牌' || hand.category === '趣事')
     .map((hand) => {
-      const actor = hand.actorIndex >= 0 ? state.players[hand.actorIndex].name : '全场';
-      const tagText = hand.tags.length ? ` ${hand.tags.join(' / ')}` : '';
+      const winner = hand.winnerIndex >= 0 ? state.players[hand.winnerIndex].name : '流局';
+      const text = [...hand.tags, hand.note].filter(Boolean).join(' · ') || hand.category;
       return {
-        title: `第 ${hand.no} 把 · ${actor}`,
+        title: `第 ${hand.no} 把 · ${winner}`,
         category: hand.category,
-        text: `${tagText}${hand.note ? ` ${hand.note}` : ''}`.trim() || hand.category,
+        text,
         ts: hand.ts
       };
     });
-
   const eventHighlights = state.events.map((event) => {
     const actor = event.playerIndex >= 0 ? state.players[event.playerIndex].name : '全场';
     return {
@@ -1693,17 +1922,16 @@ function getHighlights() {
       ts: event.ts
     };
   });
-
   return [...handHighlights, ...eventHighlights].sort((a, b) => b.ts - a.ts);
 }
 
 function hasCurrentContent() {
   return state.current.baiban.some(Boolean)
-    || state.current.scores.some(Boolean)
-    || state.current.actorIndex !== -1
-    || state.current.category !== '普通'
+    || computeCurrentScores().some(Boolean)
+    || state.current.extraScores.some(Boolean)
     || state.current.tags.length > 0
-    || state.current.note.trim();
+    || state.current.note.trim()
+    || state.current.category === '流局';
 }
 
 function saveCurrentHand() {
@@ -1712,29 +1940,38 @@ function saveCurrentHand() {
     return;
   }
 
-  const scoreSum = state.current.scores.reduce((sum, score) => sum + score, 0);
-  if (scoreSum !== 0 && !confirm(`本把输赢合计是 ${formatSigned(scoreSum)}，仍然保存？`)) {
-    return;
-  }
+  const scores = computeCurrentScores();
+  const sum = scores.reduce((total, score) => total + score, 0);
+  if (sum !== 0 && !confirm(`本把合计是 ${formatSigned(sum)}，仍然保存？`)) return;
 
   pushHistory();
+  const baseScores = computeBaseScores(state.currentDealerIndex, state.current.winnerIndex, state.current.multiplier);
   const hand = {
     id: makeId(),
     no: nextHandNo(),
     roundNo: currentRoundNo(),
     ts: Date.now(),
+    dealerIndex: state.currentDealerIndex,
+    winnerIndex: state.current.winnerIndex,
+    multiplier: state.current.multiplier,
     baiban: [...state.current.baiban],
-    scores: [...state.current.scores],
-    actorIndex: state.current.actorIndex,
+    baseScores,
+    extraScores: [...state.current.extraScores],
+    scores,
     category: state.current.category,
     tags: [...state.current.tags],
     note: state.current.note.trim()
   };
+
   state.hands.push(hand);
   state.players.forEach((player, index) => {
-    player.totalScore += hand.scores[index];
+    player.totalScore += scores[index];
   });
-  state.current = createCurrentHand();
+
+  if (hand.winnerIndex >= 0 && hand.winnerIndex !== hand.dealerIndex) {
+    state.currentDealerIndex = hand.winnerIndex;
+  }
+  state.current = createCurrentHand(state.currentDealerIndex);
   saveState();
   renderAll();
   showToast(`第 ${hand.no} 把已结束`);
@@ -1747,7 +1984,7 @@ function clearCurrentHand() {
   }
   if (!confirm('清空当前这把的未保存内容？')) return;
   pushHistory();
-  state.current = createCurrentHand();
+  state.current = createCurrentHand(state.currentDealerIndex);
   saveState();
   renderAll();
   showToast('已清空本把');
@@ -1757,7 +1994,7 @@ function deleteHand(id) {
   const index = state.hands.findIndex((hand) => hand.id === id);
   if (index < 0) return;
   const hand = state.hands[index];
-  if ((Number(hand.roundNo) || 1) <= state.rounds.length) {
+  if (Number(hand.roundNo) <= state.rounds.length) {
     showToast('这把已归入结束局，先删除最后一局');
     return;
   }
@@ -1767,6 +2004,11 @@ function deleteHand(id) {
     player.totalScore -= hand.scores[playerIndex];
   });
   state.hands.splice(index, 1);
+  const lastHand = state.hands[state.hands.length - 1];
+  state.currentDealerIndex = lastHand
+    ? (lastHand.winnerIndex >= 0 && lastHand.winnerIndex !== lastHand.dealerIndex ? lastHand.winnerIndex : lastHand.dealerIndex)
+    : 0;
+  state.current = createCurrentHand(state.currentDealerIndex);
   saveState();
   renderAll();
   showToast('已删除本把');
@@ -1777,13 +2019,11 @@ function finishRound() {
     showToast('先结束或清空当前这把');
     return;
   }
-
   const hands = getCurrentRoundHands();
   if (hands.length === 0) {
     showToast('这一局还没有结束过一把');
     return;
   }
-
   const loserIndex = getSelectedRoundLoser();
   const loserName = state.players[loserIndex].name;
   if (!confirm(`确认 ${loserName} 输光，结束第 ${currentRoundNo()} 局？`)) return;
@@ -1816,7 +2056,6 @@ function deleteRound(id) {
     showToast('只能先删除最后一局');
     return;
   }
-
   const round = state.rounds[index];
   if (!confirm(`删除第 ${round.no} 局记录？把数和分数不会删除。`)) return;
   pushHistory();
@@ -1832,7 +2071,6 @@ function addEvent() {
     showToast('先写一条事件');
     return;
   }
-
   pushHistory();
   state.events.push({
     id: makeId(),
@@ -1919,7 +2157,7 @@ function buildSummaryText() {
     .sort((a, b) => b.totalScore - a.totalScore);
   lines.push('总输赢');
   scoreRank.forEach((player, index) => {
-    lines.push(`${index + 1}. ${player.name} ${formatSigned(player.totalScore)}，白板 ${getTotalBaiban(player.index)} 板`);
+    lines.push(`${index + 1}. ${player.name} ${formatSigned(player.totalScore)}，当庄 ${getDealerCount(player.index)} 把，白板 ${getTotalBaiban(player.index)} 板`);
   });
 
   if (state.rounds.length) {
@@ -1931,13 +2169,13 @@ function buildSummaryText() {
   }
 
   if (state.hands.length) {
-    lines.push('', '牌局明细');
+    lines.push('', '把数明细');
     state.hands.forEach((hand) => {
+      const dealer = state.players[hand.dealerIndex].name;
+      const winner = hand.winnerIndex >= 0 ? state.players[hand.winnerIndex].name : '流局';
       const scoreText = state.players.map((player, index) => `${player.name}${formatSigned(hand.scores[index])}/${hand.baiban[index]}板`).join('  ');
-      const actor = hand.actorIndex >= 0 ? state.players[hand.actorIndex].name : '全场';
-      const tagText = hand.tags.length ? ` ${hand.tags.join('/')}` : '';
-      const noteText = hand.note ? ` ${hand.note}` : '';
-      lines.push(`第${hand.no}把（第${hand.roundNo || 1}局）[${hand.category}/${actor}] ${scoreText}${tagText}${noteText}`);
+      const noteText = [...hand.tags, hand.note].filter(Boolean).join(' ');
+      lines.push(`第${hand.no}把（第${hand.roundNo}局，${dealer}庄，${winner}，n=${formatNumber(hand.multiplier)}）：${scoreText}${noteText ? ` ${noteText}` : ''}`);
     });
   }
 
@@ -1948,8 +2186,14 @@ function buildSummaryText() {
       lines.push(`- [${item.category}] ${item.title}: ${item.text}`);
     });
   }
-
   return lines.join('\n');
+}
+
+function updateGameSum() {
+  const total = state.players.reduce((sum, player) => sum + player.totalScore, 0);
+  const badge = $('gameSum');
+  badge.textContent = `合计 ${formatSigned(total)}`;
+  badge.className = `sum-badge ${total === 0 ? 'ok' : 'warn'}`;
 }
 
 function formatSigned(value) {
@@ -1960,7 +2204,8 @@ function formatSigned(value) {
 }
 
 function formatNumber(value) {
-  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+  const number = Number(value) || 0;
+  return Number.isInteger(number) ? String(number) : String(Number(number.toFixed(2)));
 }
 
 function scoreClass(value) {
@@ -1971,12 +2216,20 @@ function scoreClass(value) {
 }
 
 function inputValue(value) {
-  return Number(value) === 0 ? '' : formatNumber(Number(value));
+  const number = Number(value) || 0;
+  return number === 0 ? '' : formatNumber(number);
 }
 
 function parseScore(value) {
-  const number = Number(value);
+  const cleaned = String(value).trim().replace(/,/g, '').replace(/[−－]/g, '-').replace(/[＋]/g, '+');
+  if (!cleaned || cleaned === '-' || cleaned === '+') return 0;
+  const number = Number(cleaned);
   return Number.isFinite(number) ? number : 0;
+}
+
+function parseMultiplier(value) {
+  const number = parseScore(value);
+  return Math.max(0, number || 0);
 }
 
 function formatTime(ts) {
@@ -2013,55 +2266,115 @@ document.querySelectorAll('.tab').forEach((tab) => {
   });
 });
 
-$('currentPlayers').addEventListener('click', (event) => {
+$('dealerChips').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-index]');
+  if (!button) return;
+  const index = Number(button.dataset.index);
+  if (index === state.currentDealerIndex) return;
+  pushHistory();
+  state.currentDealerIndex = index;
+  state.current.winnerIndex = index;
+  state.current.category = '胡牌';
+  saveState();
+  renderAll();
+});
+
+$('multiplierInput').addEventListener('input', () => {
+  state.current.multiplier = parseMultiplier($('multiplierInput').value);
+  saveState();
+  renderScorePreview();
+});
+
+$('multiplierInput').addEventListener('change', () => {
+  if (state.current.multiplier <= 0) state.current.multiplier = 1;
+  saveState();
+  renderAll();
+});
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action="multiplier-step"]');
+  if (!button) return;
+  pushHistory();
+  state.current.multiplier = Math.max(1, (Number(state.current.multiplier) || 1) + Number(button.dataset.step));
+  saveState();
+  renderAll();
+});
+
+$('playerGrid').addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]');
   if (!button) return;
   const index = Number(button.dataset.index);
   const action = button.dataset.action;
   if (action === 'baiban-minus' && state.current.baiban[index] <= 0) return;
   pushHistory();
-  state.current.baiban[index] += action === 'baiban-plus' ? 1 : -1;
+  if (action === 'baiban-plus') {
+    state.current.baiban[index] += 1;
+  } else if (action === 'baiban-minus') {
+    state.current.baiban[index] -= 1;
+  } else if (action === 'winner') {
+    state.current.winnerIndex = index;
+    state.current.category = state.current.category === '流局' ? '胡牌' : state.current.category;
+  }
   saveState();
-  renderCurrentPlayers();
+  renderAll();
 });
 
-$('currentScores').addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-action]');
-  if (!button) return;
-  const action = button.dataset.action;
-  if (action !== 'score-step' && action !== 'score-sign') return;
-  const index = Number(button.dataset.index);
-  const current = state.current.scores[index] || 0;
-  if (action === 'score-sign' && current === 0) return;
+$('tagPicker').addEventListener('click', (event) => {
+  const draw = event.target.closest('[data-action="draw"]');
+  if (draw) {
+    pushHistory();
+    state.current.winnerIndex = -1;
+    state.current.category = '流局';
+    saveState();
+    renderAll();
+    return;
+  }
+  const tagButton = event.target.closest('[data-tag]');
+  if (!tagButton) return;
   pushHistory();
-  state.current.scores[index] = action === 'score-sign'
-    ? -current
-    : current + Number(button.dataset.step);
+  const tag = tagButton.dataset.tag;
+  const index = state.current.tags.indexOf(tag);
+  if (index >= 0) state.current.tags.splice(index, 1);
+  else state.current.tags.push(tag);
   saveState();
-  renderCurrentScores();
+  renderAll();
 });
 
-$('totalScoreEditor').addEventListener('click', (event) => {
+$('extraEditor').addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]');
   if (!button) return;
-  const action = button.dataset.action;
-  if (action !== 'total-step' && action !== 'total-sign') return;
   const index = Number(button.dataset.index);
-  const current = state.players[index].totalScore || 0;
-  if (action === 'total-sign' && current === 0) return;
+  const action = button.dataset.action;
+  const current = state.current.extraScores[index] || 0;
+  if (action === 'extra-sign' && current === 0) return;
   pushHistory();
-  state.players[index].totalScore = action === 'total-sign'
-    ? -current
-    : current + Number(button.dataset.step);
+  state.current.extraScores[index] = action === 'extra-sign' ? -current : current + Number(button.dataset.step);
   saveState();
-  renderSummary();
-  renderLiveTotals();
-  renderCurrentPlayers();
+  renderExtraEditor();
+  renderScorePreview();
+});
+
+$('extraEditor').addEventListener('input', (event) => {
+  const input = event.target.closest('input[data-index]');
+  if (!input) return;
+  state.current.extraScores[Number(input.dataset.index)] = parseScore(input.value);
+  saveState();
+  renderScorePreview();
+});
+
+$('extraEditor').addEventListener('change', (event) => {
+  const input = event.target.closest('input[data-index]');
+  if (!input) return;
+  input.value = inputValue(state.current.extraScores[Number(input.dataset.index)]);
 });
 
 $('handCategory').addEventListener('change', () => {
+  pushHistory();
   state.current.category = $('handCategory').value;
+  if (state.current.category === '流局') state.current.winnerIndex = -1;
+  else if (state.current.winnerIndex < 0) state.current.winnerIndex = state.currentDealerIndex;
   saveState();
+  renderAll();
 });
 
 $('handNote').addEventListener('input', () => {
@@ -2077,6 +2390,61 @@ $('undoBtn').addEventListener('click', undo);
 $('resetBtn').addEventListener('click', resetGame);
 $('copySummaryBtn').addEventListener('click', copySummary);
 $('quickCopyBtn').addEventListener('click', copySummary);
+
+$('roundLoserChips').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-index]');
+  if (!button) return;
+  $('roundLoserChips').dataset.selected = button.dataset.index;
+  renderRoundControls();
+});
+
+$('eventActorChips').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-index]');
+  if (!button) return;
+  $('eventActorChips').dataset.selected = button.dataset.index;
+  renderEventForm();
+});
+
+$('eventPresets').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-preset]');
+  if (!button) return;
+  const textarea = $('eventText');
+  textarea.value = textarea.value.trim()
+    ? `${textarea.value.trim()} · ${button.dataset.preset}`
+    : button.dataset.preset;
+  textarea.focus();
+});
+
+$('totalScoreEditor').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const action = button.dataset.action;
+  if (action !== 'total-step' && action !== 'total-sign') return;
+  const index = Number(button.dataset.index);
+  const current = state.players[index].totalScore || 0;
+  if (action === 'total-sign' && current === 0) return;
+  pushHistory();
+  state.players[index].totalScore = action === 'total-sign'
+    ? -current
+    : current + Number(button.dataset.step);
+  saveState();
+  renderAll();
+});
+
+$('totalScoreEditor').addEventListener('input', (event) => {
+  const input = event.target.closest('input[data-index]');
+  if (!input) return;
+  state.players[Number(input.dataset.index)].totalScore = parseScore(input.value);
+  saveState();
+  renderLiveTotals();
+  renderSummaryCards();
+});
+
+$('totalScoreEditor').addEventListener('change', (event) => {
+  const input = event.target.closest('input[data-index]');
+  if (!input) return;
+  input.value = inputValue(state.players[Number(input.dataset.index)].totalScore);
+});
 
 $('handList').addEventListener('click', (event) => {
   const button = event.target.closest('[data-action="delete-hand"]');

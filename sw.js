@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'baiban-count-v2';
+const CACHE_NAME = 'baiban-count-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
