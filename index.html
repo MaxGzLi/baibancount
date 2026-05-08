@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="麻将记分" />
+<meta name="theme-color" content="#0b1220" />
+<title>麻将记分 · 白板统计</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1220'/%3E%3Crect x='20' y='20' width='60' height='60' rx='8' fill='%23f8fafc' stroke='%2364748b' stroke-width='3'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111a2e;
+    --panel-2: #18243f;
+    --line: #25324d;
+    --text: #e6edf7;
+    --muted: #93a3bf;
+    --accent: #4f8cff;
+    --accent-2: #22c55e;
+    --warn: #ef4444;
+    --gold: #f5b942;
+    --safe-top: env(safe-area-inset-top);
+    --safe-bot: env(safe-area-inset-bottom);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.4;
+    overscroll-behavior-y: contain;
+  }
+  body {
+    padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bot) + 80px);
+    max-width: 640px; margin: 0 auto;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    margin: 0; font-size: 20px; font-weight: 600; letter-spacing: 0.5px;
+  }
+  header .meta { font-size: 12px; color: var(--muted); }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--panel); border-radius: 12px; padding: 4px;
+    margin-bottom: 14px; gap: 4px;
+  }
+  .tab {
+    text-align: center; padding: 10px 0; font-size: 14px; font-weight: 500;
+    color: var(--muted); border-radius: 9px; cursor: pointer; user-select: none;
+    transition: background .15s, color .15s;
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+  section { display: none; }
+  section.active { display: block; }
+
+  /* ===== Players grid ===== */
+  .players {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .player {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative;
+  }
+  .player .name-row {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .player .name {
+    background: transparent; border: none; color: var(--text);
+    font-size: 17px; font-weight: 600; padding: 4px 0; width: 100%;
+    outline: none;
+  }
+  .player .name:focus { border-bottom: 1px dashed var(--accent); }
+  .count-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--panel-2); border-radius: 12px; padding: 8px 10px;
+  }
+  .count-label { font-size: 12px; color: var(--muted); }
+  .count-num {
+    font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums;
+    line-height: 1; letter-spacing: -1px;
+  }
+  .count-num.gold { color: var(--gold); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 14px 0; border: none; border-radius: 12px;
+    font-size: 16px; font-weight: 600; color: #fff; cursor: pointer;
+    transition: transform .05s, opacity .15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.plus { background: var(--accent); font-size: 20px; padding: 18px 0; }
+  .btn.minus { background: #475569; flex: 0 0 60px; }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .btn.danger { background: var(--warn); }
+  .btn.success { background: var(--accent-2); }
+  .btn.gold { background: var(--gold); color: #1a1505; }
+  .btn:disabled { opacity: 0.4; }
+
+  /* ===== Score panel ===== */
+  .score-list {
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;
+  }
+  .score-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px;
+  }
+  .score-row .pname { flex: 1; font-weight: 600; font-size: 16px; }
+  .score-row input.score {
+    width: 110px; text-align: right;
+    background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); font-size: 22px; font-weight: 700;
+    padding: 8px 10px; border-radius: 10px;
+    font-variant-numeric: tabular-nums; outline: none;
+  }
+  .score-row input.score:focus { border-color: var(--accent); }
+
+  /* ===== Events ===== */
+  .event-form {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px; margin-bottom: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .who-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 8px 12px; border-radius: 20px; font-size: 14px;
+    background: var(--panel-2); color: var(--muted);
+    border: 1px solid var(--line); cursor: pointer;
+  }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .event-form textarea {
+    background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); font-size: 15px; padding: 10px; border-radius: 10px;
+    resize: none; outline: none; min-height: 60px;
+    font-family: inherit;
+  }
+  .event-form textarea:focus { border-color: var(--accent); }
+  .event-list { display: flex; flex-direction: column; gap: 8px; }
+  .event-item {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .event-item .ev-who {
+    font-size: 12px; padding: 2px 8px; border-radius: 10px;
+    background: var(--accent); color: #fff; flex-shrink: 0;
+  }
+  .event-item .ev-text { flex: 1; font-size: 15px; word-break: break-all; }
+  .event-item .ev-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .event-item .ev-del {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 18px; cursor: pointer; padding: 0 4px;
+  }
+
+  /* ===== Footer actions ===== */
+  .footer {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(11, 18, 32, 0.92); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + var(--safe-bot));
+    display: flex; gap: 8px;
+    z-index: 10;
+  }
+  .footer .btn { flex: 1; padding: 12px 0; font-size: 14px; }
+
+  .summary-block {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  }
+  .summary-block h3 {
+    margin: 0 0 10px; font-size: 14px; color: var(--muted);
+    font-weight: 500; letter-spacing: 0.5px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; font-size: 16px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .summary-row .num.pos { color: var(--accent-2); }
+  .summary-row .num.neg { color: var(--warn); }
+  .summary-row .num.gold { color: var(--gold); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); color: #fff; padding: 10px 18px;
+    border-radius: 20px; font-size: 14px; z-index: 100;
+    opacity: 0; transition: opacity .25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  .empty {
+    text-align: center; color: var(--muted); padding: 30px 0; font-size: 14px;
+  }
+
+  /* iOS Safari long press disable on buttons */
+  button { -webkit-touch-callout: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🀫 麻将记分</h1>
+  <span class="meta" id="dateLabel"></span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="play">白板计数</div>
+  <div class="tab" data-tab="events">事件</div>
+  <div class="tab" data-tab="summary">汇总</div>
+</div>
+
+<!-- ===== TAB: PLAY ===== -->
+<section id="tab-play" class="active">
+  <div class="players" id="playersGrid"></div>
+</section>
+
+<!-- ===== TAB: EVENTS ===== -->
+<section id="tab-events">
+  <div class="event-form">
+    <div class="who-chips" id="eventChips"></div>
+    <textarea id="eventText" placeholder="例如：自摸清一色 / 点炮三次 / 抓到大白鲨..."></textarea>
+    <button class="btn success" id="addEventBtn">＋ 记一笔</button>
+  </div>
+  <div class="event-list" id="eventList"></div>
+</section>
+
+<!-- ===== TAB: SUMMARY ===== -->
+<section id="tab-summary">
+  <div class="summary-block">
+    <h3>最终输赢（输入总分）</h3>
+    <div class="score-list" id="scoreList"></div>
+    <div style="font-size:12px;color:var(--muted);text-align:center;">
+      合计应为 0（赢家正分 / 输家负分）：<span id="sumCheck" class="num">0</span>
+    </div>
+  </div>
+
+  <div class="summary-block">
+    <h3>白板王排行</h3>
+    <div id="baibanRank"></div>
+  </div>
+
+  <div class="summary-block">
+    <h3>本场事件 (<span id="eventCount">0</span>)</h3>
+    <div id="summaryEvents"></div>
+  </div>
+
+  <button class="btn gold" id="copyBtn" style="width:100%; margin-bottom:10px;">📋 复制汇总到剪贴板</button>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <button class="btn ghost" id="undoBtn">↶ 撤销</button>
+  <button class="btn danger" id="resetBtn">🔄 新开一场</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ============ STATE ============
+const STORAGE_KEY = 'mahjong-baiban-v1';
+const DEFAULT_NAMES = ['玩家1', '玩家2', '玩家3', '玩家4'];
+
+const defaultState = () => ({
+  startedAt: Date.now(),
+  players: DEFAULT_NAMES.map(n => ({ name: n, baiban: 0, score: 0 })),
+  events: [],
+  history: []  // for undo: stack of {type, ...}
+});
+
+let state = load() || defaultState();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s.players || s.players.length !== 4) return null;
+    return s;
+  } catch (e) { return null; }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ============ HELPERS ============
+function $(id) { return document.getElementById(id); }
+function pushHistory(action) {
+  state.history.push(action);
+  if (state.history.length > 50) state.history.shift();
+}
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 1400);
+}
+function fmtTime(ts) {
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  return `${hh}:${mm}`;
+}
+
+// ============ RENDER ============
+function renderPlayers() {
+  const grid = $('playersGrid');
+  grid.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'player';
+    const goldClass = isMaxBaiban(i) && p.baiban > 0 ? 'gold' : '';
+    card.innerHTML = `
+      <div class="name-row">
+        <input class="name" value="${escapeHtml(p.name)}" data-i="${i}" maxlength="8" />
+      </div>
+      <div class="count-row">
+        <span class="count-label">摸到白板</span>
+        <span class="count-num ${goldClass}" id="cnt-${i}">${p.baiban}</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn plus" data-act="plus" data-i="${i}">＋1</button>
+        <button class="btn minus" data-act="minus" data-i="${i}">－</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // bindings
+  grid.querySelectorAll('input.name').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const i = +e.target.dataset.i;
+      const oldName = state.players[i].name;
+      const newName = e.target.value.trim() || DEFAULT_NAMES[i];
+      e.target.value = newName;
+      state.players[i].name = newName;
+      pushHistory({ type: 'rename', i, from: oldName, to: newName });
+      save();
+      renderEventChips();
+      renderScoreList();
+      renderEventList();
+    });
+  });
+  grid.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const i = +btn.dataset.i;
+      const act = btn.dataset.act;
+      if (act === 'plus') {
+        state.players[i].baiban += 1;
+        pushHistory({ type: 'baiban', i, delta: +1 });
+      } else if (act === 'minus') {
+        if (state.players[i].baiban <= 0) return;
+        state.players[i].baiban -= 1;
+        pushHistory({ type: 'baiban', i, delta: -1 });
+      }
+      save();
+      renderPlayers();
+    });
+  });
+}
+
+function isMaxBaiban(i) {
+  const max = Math.max(...state.players.map(p => p.baiban));
+  return state.players[i].baiban === max;
+}
+
+function renderEventChips() {
+  const wrap = $('eventChips');
+  const current = wrap.dataset.selected;
+  wrap.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (String(i) === current ? ' on' : '');
+    c.textContent = p.name;
+    c.dataset.i = i;
+    c.addEventListener('click', () => {
+      wrap.dataset.selected = i;
+      wrap.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+    });
+    wrap.appendChild(c);
+  });
+}
+
+function renderEventList() {
+  const list = $('eventList');
+  list.innerHTML = '';
+  if (state.events.length === 0) {
+    list.innerHTML = '<div class="empty">还没有事件，赢了大牌或抓到神操作就来记一笔～</div>';
+    return;
+  }
+  // newest first
+  [...state.events].reverse().forEach((ev) => {
+    const realIndex = state.events.indexOf(ev);
+    const div = document.createElement('div');
+    div.className = 'event-item';
+    const who = ev.playerIndex >= 0 ? state.players[ev.playerIndex].name : '全场';
+    div.innerHTML = `
+      <span class="ev-who">${escapeHtml(who)}</span>
+      <span class="ev-text">${escapeHtml(ev.text)}</span>
+      <span class="ev-time">${fmtTime(ev.ts)}</span>
+      <button class="ev-del" data-idx="${realIndex}">×</button>
+    `;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.ev-del').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = +b.dataset.idx;
+      const removed = state.events.splice(idx, 1)[0];
+      pushHistory({ type: 'event-del', event: removed, idx });
+      save();
+      renderEventList();
+      renderSummary();
+    });
+  });
+}
+
+function renderScoreList() {
+  const list = $('scoreList');
+  list.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    row.innerHTML = `
+      <span class="pname">${escapeHtml(p.name)}</span>
+      <input type="number" inputmode="numeric" pattern="[-0-9]*"
+             class="score" data-i="${i}" value="${p.score || ''}" placeholder="0" />
+    `;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('input.score').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = +e.target.dataset.i;
+      const v = parseFloat(e.target.value);
+      state.players[i].score = isNaN(v) ? 0 : v;
+      save();
+      updateSumCheck();
+      renderBaibanRank();
+    });
+  });
+  updateSumCheck();
+}
+
+function updateSumCheck() {
+  const total = state.players.reduce((a, p) => a + (p.score || 0), 0);
+  const el = $('sumCheck');
+  el.textContent = total;
+  el.className = 'num ' + (total === 0 ? 'pos' : 'neg');
+}
+
+function renderBaibanRank() {
+  const el = $('baibanRank');
+  const sorted = [...state.players].map((p, i) => ({...p, idx: i}))
+    .sort((a, b) => b.baiban - a.baiban);
+  el.innerHTML = sorted.map((p, rank) => {
+    const medal = rank === 0 && p.baiban > 0 ? '👑 ' : '';
+    const cls = rank === 0 && p.baiban > 0 ? 'gold' : '';
+    const scoreStr = p.score === 0 ? '0' : (p.score > 0 ? '+' + p.score : p.score);
+    const scoreCls = p.score > 0 ? 'pos' : (p.score < 0 ? 'neg' : '');
+    return `
+      <div class="summary-row">
+        <span>${medal}${escapeHtml(p.name)}</span>
+        <span>
+          <span class="num ${cls}">${p.baiban} 板</span>
+          &nbsp;·&nbsp;
+          <span class="num ${scoreCls}">${scoreStr}</span>
+        </span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSummaryEvents() {
+  $('eventCount').textContent = state.events.length;
+  const el = $('summaryEvents');
+  if (state.events.length === 0) {
+    el.innerHTML = '<div class="empty">无事件</div>';
+    return;
+  }
+  el.innerHTML = state.events.slice().reverse().map(ev => {
+    const who = ev.playerIndex >= 0 ? state.players[ev.playerIndex].name : '全场';
+    return `
+      <div class="summary-row">
+        <span style="flex:1;">
+          <span style="color:var(--accent);font-weight:600;">${escapeHtml(who)}</span>
+          &nbsp;${escapeHtml(ev.text)}
+        </span>
+        <span style="font-size:11px;color:var(--muted);">${fmtTime(ev.ts)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSummary() {
+  renderScoreList();
+  renderBaibanRank();
+  renderSummaryEvents();
+}
+
+// ============ ACTIONS ============
+$('addEventBtn').addEventListener('click', () => {
+  const wrap = $('eventChips');
+  const sel = wrap.dataset.selected;
+  const text = $('eventText').value.trim();
+  if (!text) { showToast('写点啥吧～'); return; }
+  const playerIndex = (sel === undefined || sel === '') ? -1 : +sel;
+  const ev = { playerIndex, text, ts: Date.now() };
+  state.events.push(ev);
+  pushHistory({ type: 'event-add' });
+  save();
+  $('eventText').value = '';
+  renderEventList();
+  renderSummary();
+  showToast('已记下 ✓');
+});
+
+$('undoBtn').addEventListener('click', () => {
+  const last = state.history.pop();
+  if (!last) { showToast('没有可撤销的操作'); return; }
+  if (last.type === 'baiban') {
+    state.players[last.i].baiban -= last.delta;
+  } else if (last.type === 'rename') {
+    state.players[last.i].name = last.from;
+  } else if (last.type === 'event-add') {
+    state.events.pop();
+  } else if (last.type === 'event-del') {
+    state.events.splice(last.idx, 0, last.event);
+  }
+  save();
+  renderPlayers();
+  renderEventChips();
+  renderEventList();
+  renderSummary();
+  showToast('已撤销');
+});
+
+$('resetBtn').addEventListener('click', () => {
+  if (!confirm('确定开始新一场？\n（当前白板数、分数、事件会被清空，玩家姓名保留）')) return;
+  const names = state.players.map(p => p.name);
+  state = defaultState();
+  state.players.forEach((p, i) => p.name = names[i]);
+  save();
+  renderAll();
+  showToast('新一场开始 🀄');
+});
+
+$('copyBtn').addEventListener('click', async () => {
+  const text = buildSummaryText();
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('已复制到剪贴板');
+  } catch (e) {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('已复制');
+  }
+});
+
+function buildSummaryText() {
+  const d = new Date(state.startedAt);
+  const date = `${d.getMonth()+1}/${d.getDate()}`;
+  const lines = [`🀄 麻将战报 · ${date}`, ''];
+
+  // ranking by score
+  const ranked = [...state.players].map((p, i) => ({...p, idx: i}))
+    .sort((a, b) => (b.score || 0) - (a.score || 0));
+  lines.push('💰 输赢:');
+  ranked.forEach((p, r) => {
+    const s = p.score === 0 ? '0' : (p.score > 0 ? '+' + p.score : '' + p.score);
+    lines.push(`  ${r+1}. ${p.name}  ${s}`);
+  });
+
+  // baiban king
+  const baibanRank = [...state.players].sort((a, b) => b.baiban - a.baiban);
+  lines.push('');
+  lines.push('🀫 白板统计:');
+  baibanRank.forEach((p, r) => {
+    const crown = r === 0 && p.baiban > 0 ? ' 👑' : '';
+    lines.push(`  ${p.name}: ${p.baiban} 板${crown}`);
+  });
+
+  if (state.events.length > 0) {
+    lines.push('');
+    lines.push('✨ 名场面:');
+    state.events.forEach(ev => {
+      const who = ev.playerIndex >= 0 ? state.players[ev.playerIndex].name : '全场';
+      lines.push(`  · [${who}] ${ev.text}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+// ============ TABS ============
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    $('tab-' + t.dataset.tab).classList.add('active');
+    if (t.dataset.tab === 'summary') renderSummary();
+    if (t.dataset.tab === 'events') renderEventChips();
+  });
+});
+
+function renderAll() {
+  renderPlayers();
+  renderEventChips();
+  renderEventList();
+  renderSummary();
+  const d = new Date(state.startedAt);
+  $('dateLabel').textContent = `${d.getMonth()+1}/${d.getDate()} 开局`;
+}
+
+renderAll();
+
+// prevent accidental zoom on double-tap inputs (iOS quirk handled by viewport)
+</script>
+</body>
+</html>
