@@ -4,636 +4,2103 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="麻将记分" />
-<meta name="theme-color" content="#0b1220" />
-<title>麻将记分 · 白板统计</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1220'/%3E%3Crect x='20' y='20' width='60' height='60' rx='8' fill='%23f8fafc' stroke='%2364748b' stroke-width='3'/%3E%3C/svg%3E" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="白板记账" />
+<meta name="theme-color" content="#f4f6f8" />
+<title>白板记账 · 麻将记录</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23f4f6f8'/%3E%3Crect x='29' y='18' width='62' height='84' rx='10' fill='%23ffffff' stroke='%23007a5a' stroke-width='6'/%3E%3Ccircle cx='60' cy='60' r='13' fill='%23b42318'/%3E%3C/svg%3E" />
 <style>
   :root {
-    --bg: #0b1220;
-    --panel: #111a2e;
-    --panel-2: #18243f;
-    --line: #25324d;
-    --text: #e6edf7;
-    --muted: #93a3bf;
-    --accent: #4f8cff;
-    --accent-2: #22c55e;
-    --warn: #ef4444;
-    --gold: #f5b942;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-soft: #eef2f4;
+    --ink: #17201c;
+    --muted: #66706c;
+    --line: #d7ddda;
+    --green: #007a5a;
+    --green-dark: #00664c;
+    --red: #b42318;
+    --gold: #b7791f;
+    --blue: #3158a8;
+    --shadow: 0 8px 24px rgba(23, 32, 28, 0.08);
     --safe-top: env(safe-area-inset-top);
-    --safe-bot: env(safe-area-inset-bottom);
+    --safe-bottom: env(safe-area-inset-bottom);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg); color: var(--text);
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-    font-size: 16px; line-height: 1.4;
+    font-size: 16px;
+    line-height: 1.35;
     overscroll-behavior-y: contain;
   }
+
   body {
-    padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bot) + 80px);
-    max-width: 640px; margin: 0 auto;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(var(--safe-top) + 14px) 14px calc(var(--safe-bottom) + 96px);
   }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 12px;
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
   }
-  header h1 {
-    margin: 0; font-size: 20px; font-weight: 600; letter-spacing: 0.5px;
+
+  button {
+    border: 0;
+    cursor: pointer;
+    -webkit-touch-callout: none;
   }
-  header .meta { font-size: 12px; color: var(--muted); }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .eyebrow {
+    margin: 0 0 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 26px;
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+
+  h2 {
+    font-size: 17px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  h3 {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--green);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    display: inline-grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    background: var(--panel); border-radius: 12px; padding: 4px;
-    margin-bottom: 14px; gap: 4px;
+    position: sticky;
+    top: max(8px, var(--safe-top));
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
   }
+
   .tab {
-    text-align: center; padding: 10px 0; font-size: 14px; font-weight: 500;
-    color: var(--muted); border-radius: 9px; cursor: pointer; user-select: none;
-    transition: background .15s, color .15s;
+    min-height: 40px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 800;
   }
-  .tab.active { background: var(--accent); color: #fff; }
-  section { display: none; }
-  section.active { display: block; }
 
-  /* ===== Players grid ===== */
-  .players {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  .tab.active {
+    background: var(--green);
+    color: #fff;
   }
-  .player {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 16px; padding: 12px;
-    display: flex; flex-direction: column; gap: 10px;
-    position: relative;
+
+  section {
+    display: none;
   }
-  .player .name-row {
-    display: flex; align-items: center; gap: 6px;
+
+  section.active {
+    display: block;
   }
-  .player .name {
-    background: transparent; border: none; color: var(--text);
-    font-size: 17px; font-weight: 600; padding: 4px 0; width: 100%;
+
+  .score-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .score-pill {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 9px 7px;
+    text-align: center;
+    box-shadow: 0 5px 16px rgba(23, 32, 28, 0.05);
+  }
+
+  .score-pill .name {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .score-pill .score {
+    display: block;
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 11px 10px;
+    box-shadow: 0 5px 16px rgba(23, 32, 28, 0.05);
+  }
+
+  .stat-card span {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stat-card strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 22px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .positive {
+    color: var(--green);
+  }
+
+  .negative {
+    color: var(--red);
+  }
+
+  .gold {
+    color: var(--gold);
+  }
+
+  .section-title,
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 10px;
+  }
+
+  .section-title span,
+  .panel-head span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .players-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .player-card {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
+  }
+
+  .player-card input.name-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 900;
     outline: none;
-  }
-  .player .name:focus { border-bottom: 1px dashed var(--accent); }
-  .count-row {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--panel-2); border-radius: 12px; padding: 8px 10px;
-  }
-  .count-label { font-size: 12px; color: var(--muted); }
-  .count-num {
-    font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums;
-    line-height: 1; letter-spacing: -1px;
-  }
-  .count-num.gold { color: var(--gold); }
-  .btn-row { display: flex; gap: 8px; }
-  .btn {
-    flex: 1; padding: 14px 0; border: none; border-radius: 12px;
-    font-size: 16px; font-weight: 600; color: #fff; cursor: pointer;
-    transition: transform .05s, opacity .15s;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn.plus { background: var(--accent); font-size: 20px; padding: 18px 0; }
-  .btn.minus { background: #475569; flex: 0 0 60px; }
-  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
-  .btn.danger { background: var(--warn); }
-  .btn.success { background: var(--accent-2); }
-  .btn.gold { background: var(--gold); color: #1a1505; }
-  .btn:disabled { opacity: 0.4; }
-
-  /* ===== Score panel ===== */
-  .score-list {
-    display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;
-  }
-  .score-row {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 14px; padding: 12px;
-  }
-  .score-row .pname { flex: 1; font-weight: 600; font-size: 16px; }
-  .score-row input.score {
-    width: 110px; text-align: right;
-    background: var(--panel-2); border: 1px solid var(--line);
-    color: var(--text); font-size: 22px; font-weight: 700;
-    padding: 8px 10px; border-radius: 10px;
-    font-variant-numeric: tabular-nums; outline: none;
-  }
-  .score-row input.score:focus { border-color: var(--accent); }
-
-  /* ===== Events ===== */
-  .event-form {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 14px; padding: 12px; margin-bottom: 14px;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .who-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip {
-    padding: 8px 12px; border-radius: 20px; font-size: 14px;
-    background: var(--panel-2); color: var(--muted);
-    border: 1px solid var(--line); cursor: pointer;
-  }
-  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .event-form textarea {
-    background: var(--panel-2); border: 1px solid var(--line);
-    color: var(--text); font-size: 15px; padding: 10px; border-radius: 10px;
-    resize: none; outline: none; min-height: 60px;
-    font-family: inherit;
-  }
-  .event-form textarea:focus { border-color: var(--accent); }
-  .event-list { display: flex; flex-direction: column; gap: 8px; }
-  .event-item {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; padding: 10px 12px;
-    display: flex; align-items: flex-start; gap: 10px;
-  }
-  .event-item .ev-who {
-    font-size: 12px; padding: 2px 8px; border-radius: 10px;
-    background: var(--accent); color: #fff; flex-shrink: 0;
-  }
-  .event-item .ev-text { flex: 1; font-size: 15px; word-break: break-all; }
-  .event-item .ev-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
-  .event-item .ev-del {
-    background: transparent; border: none; color: var(--muted);
-    font-size: 18px; cursor: pointer; padding: 0 4px;
+    padding: 0 0 5px;
   }
 
-  /* ===== Footer actions ===== */
-  .footer {
-    position: fixed; left: 0; right: 0; bottom: 0;
-    background: rgba(11, 18, 32, 0.92); backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line);
-    padding: 10px 12px calc(10px + var(--safe-bot));
-    display: flex; gap: 8px;
-    z-index: 10;
+  .player-card input.name-input:focus {
+    border-bottom-color: var(--green);
   }
-  .footer .btn { flex: 1; padding: 12px 0; font-size: 14px; }
 
-  .summary-block {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  .player-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
   }
-  .summary-block h3 {
-    margin: 0 0 10px; font-size: 14px; color: var(--muted);
-    font-weight: 500; letter-spacing: 0.5px;
+
+  .counter {
+    display: grid;
+    grid-template-columns: 48px 1fr 48px;
+    align-items: stretch;
+    gap: 8px;
+    min-height: 58px;
   }
+
+  .counter button,
+  .stepper button {
+    border-radius: 12px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 900;
+  }
+
+  .counter button:active,
+  .stepper button:active,
+  .button:active,
+  .icon-button:active,
+  .chip:active,
+  .tag:active {
+    transform: scale(0.98);
+  }
+
+  .count-box {
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #f9faf9;
+    border: 1px solid var(--line);
+  }
+
+  .count-box strong {
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count-box span {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
+  }
+
+  .score-editor,
+  .summary-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .score-row,
   .summary-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 0; font-size: 16px;
-    border-bottom: 1px dashed var(--line);
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) minmax(0, 224px);
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
   }
-  .summary-row:last-child { border-bottom: none; }
-  .summary-row .num { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .summary-row .num.pos { color: var(--accent-2); }
-  .summary-row .num.neg { color: var(--warn); }
-  .summary-row .num.gold { color: var(--gold); }
 
-  .toast {
-    position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%);
-    background: rgba(0,0,0,0.85); color: #fff; padding: 10px 18px;
-    border-radius: 20px; font-size: 14px; z-index: 100;
-    opacity: 0; transition: opacity .25s;
-    pointer-events: none;
+  .score-row .label,
+  .summary-row .label {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 900;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .toast.show { opacity: 1; }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: 38px 40px minmax(0, 1fr) 40px;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .stepper input,
+  .summary-row input {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f9faf9;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 900;
+    outline: none;
+    padding: 0 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stepper input:focus,
+  .summary-row input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(0, 122, 90, 0.13);
+  }
+
+  .sum-badge {
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sum-badge.ok {
+    background: rgba(0, 122, 90, 0.12);
+    color: var(--green);
+  }
+
+  .sum-badge.warn {
+    background: rgba(180, 35, 24, 0.12);
+    color: var(--red);
+  }
+
+  .form-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .select-field {
+    width: 132px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f9faf9;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 850;
+    outline: none;
+    padding: 0 10px;
+  }
+
+  .chip-row,
+  .tag-row,
+  .preset-row {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .chip-row::-webkit-scrollbar,
+  .tag-row::-webkit-scrollbar,
+  .preset-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip,
+  .tag {
+    flex: 0 0 auto;
+    min-height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #f9faf9;
+    color: var(--muted);
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  .chip.on,
+  .tag.on {
+    border-color: var(--green);
+    background: rgba(0, 122, 90, 0.12);
+    color: var(--green);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f9faf9;
+    color: var(--ink);
+    font-size: 16px;
+    outline: none;
+    padding: 10px 12px;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 9px;
+  }
+
+  .button {
+    min-height: 48px;
+    border-radius: 12px;
+    font-weight: 900;
+  }
+
+  .button.primary {
+    background: var(--green);
+    color: #fff;
+  }
+
+  .button.primary:active {
+    background: var(--green-dark);
+  }
+
+  .button.secondary {
+    background: var(--surface-soft);
+    color: var(--ink);
+  }
+
+  .button.danger {
+    background: var(--red);
+    color: #fff;
+  }
+
+  .button.gold {
+    background: var(--gold);
+    color: #1d1708;
+  }
+
+  .hand-list,
+  .event-list,
+  .record-list,
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .record-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
+  }
+
+  .record-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .record-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .record-title strong {
+    font-size: 16px;
+    font-weight: 950;
+  }
+
+  .badge {
+    border-radius: 999px;
+    background: rgba(49, 88, 168, 0.12);
+    color: var(--blue);
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .badge.gold {
+    background: rgba(183, 121, 31, 0.14);
+    color: var(--gold);
+  }
+
+  .record-time {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .delete-small {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mini-stat {
+    min-width: 0;
+    border-radius: 12px;
+    background: #f9faf9;
+    padding: 8px 9px;
+  }
+
+  .mini-stat span {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-stat strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .record-note {
+    margin-top: 10px;
+    color: var(--ink);
+    font-size: 15px;
+    word-break: break-word;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .summary-card {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(23, 32, 28, 0.06);
+  }
+
+  .summary-card .name {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 900;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .summary-card .main {
+    margin-top: 4px;
+    font-size: 28px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary-card .sub {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+  }
+
+  .rank-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rank-row:last-child {
+    border-bottom: 0;
+  }
+
+  .rank-row .rank {
+    color: var(--muted);
+    font-weight: 950;
+  }
+
+  .rank-row .name {
+    overflow: hidden;
+    font-weight: 950;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rank-row .value {
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+  }
 
   .empty {
-    text-align: center; color: var(--muted); padding: 30px 0; font-size: 14px;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    color: var(--muted);
+    padding: 28px 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
   }
 
-  /* iOS Safari long press disable on buttons */
-  button { -webkit-touch-callout: none; }
+  .footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 8;
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--line);
+    background: rgba(244, 246, 248, 0.92);
+    backdrop-filter: blur(16px);
+    padding: 10px 14px calc(10px + var(--safe-bottom));
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: min(100%, 692px);
+  }
+
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: calc(86px + var(--safe-bottom));
+    left: 18px;
+    z-index: 20;
+    margin: 0 auto;
+    max-width: 420px;
+    border-radius: 999px;
+    background: rgba(23, 32, 28, 0.92);
+    color: #fff;
+    opacity: 0;
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 850;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 380px) {
+    body {
+      padding-right: 10px;
+      padding-left: 10px;
+    }
+
+    .players-grid,
+    .summary-grid,
+    .mini-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .score-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .score-row,
+    .summary-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
 </style>
 </head>
 <body>
-
-<header>
-  <h1>🀫 麻将记分</h1>
-  <span class="meta" id="dateLabel"></span>
-</header>
-
-<div class="tabs">
-  <div class="tab active" data-tab="play">白板计数</div>
-  <div class="tab" data-tab="events">事件</div>
-  <div class="tab" data-tab="summary">汇总</div>
-</div>
-
-<!-- ===== TAB: PLAY ===== -->
-<section id="tab-play" class="active">
-  <div class="players" id="playersGrid"></div>
-</section>
-
-<!-- ===== TAB: EVENTS ===== -->
-<section id="tab-events">
-  <div class="event-form">
-    <div class="who-chips" id="eventChips"></div>
-    <textarea id="eventText" placeholder="例如：自摸清一色 / 点炮三次 / 抓到大白鲨..."></textarea>
-    <button class="btn success" id="addEventBtn">＋ 记一笔</button>
-  </div>
-  <div class="event-list" id="eventList"></div>
-</section>
-
-<!-- ===== TAB: SUMMARY ===== -->
-<section id="tab-summary">
-  <div class="summary-block">
-    <h3>最终输赢（输入总分）</h3>
-    <div class="score-list" id="scoreList"></div>
-    <div style="font-size:12px;color:var(--muted);text-align:center;">
-      合计应为 0（赢家正分 / 输家负分）：<span id="sumCheck" class="num">0</span>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow" id="gameLabel">今日牌局</p>
+      <h1>白板记账</h1>
     </div>
-  </div>
+    <button class="icon-button" id="quickCopyBtn" title="复制战报" aria-label="复制战报">⎘</button>
+  </header>
 
-  <div class="summary-block">
-    <h3>白板王排行</h3>
-    <div id="baibanRank"></div>
-  </div>
+  <nav class="tabs" aria-label="页面切换">
+    <button class="tab active" data-tab="hand">本把</button>
+    <button class="tab" data-tab="rounds">牌局</button>
+    <button class="tab" data-tab="events">事件</button>
+    <button class="tab" data-tab="summary">汇总</button>
+  </nav>
 
-  <div class="summary-block">
-    <h3>本场事件 (<span id="eventCount">0</span>)</h3>
-    <div id="summaryEvents"></div>
-  </div>
+  <main>
+    <section id="tab-hand" class="active">
+      <div class="score-strip" id="liveTotals"></div>
 
-  <button class="btn gold" id="copyBtn" style="width:100%; margin-bottom:10px;">📋 复制汇总到剪贴板</button>
-</section>
+      <div class="section-title">
+        <h2>本把白板</h2>
+        <span id="nextHandLabel">第 1 把</span>
+      </div>
+      <div class="players-grid" id="currentPlayers"></div>
 
-<!-- ===== FOOTER ===== -->
-<div class="footer">
-  <button class="btn ghost" id="undoBtn">↶ 撤销</button>
-  <button class="btn danger" id="resetBtn">🔄 新开一场</button>
-</div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>本把输赢</h2>
+          <span class="sum-badge ok" id="currentSum">合计 0</span>
+        </div>
+        <div class="score-editor" id="currentScores"></div>
+      </div>
 
-<div class="toast" id="toast"></div>
+      <div class="panel" style="margin-top: 12px;">
+        <div class="panel-head">
+          <h2>胡牌记录</h2>
+          <select class="select-field" id="handCategory" aria-label="本把类型">
+            <option value="普通">普通</option>
+            <option value="自摸">自摸</option>
+            <option value="点炮">点炮</option>
+            <option value="流局">流局</option>
+            <option value="大牌">大牌</option>
+            <option value="趣事">趣事</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="chip-row" id="handActorChips"></div>
+          <div class="tag-row" id="tagPicker"></div>
+          <textarea id="handNote" maxlength="160" placeholder="胡牌、大牌、流局或名场面备注"></textarea>
+          <div class="action-row">
+            <button class="button secondary" id="clearHandBtn">清空本把</button>
+            <button class="button primary" id="saveHandBtn">胡牌/流局，结束本把</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rounds">
+      <div class="stat-strip" id="roundStats"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>结束本局</h2>
+          <span id="currentRoundLabel">第 1 局进行中</span>
+        </div>
+        <div class="form-grid">
+          <div class="chip-row" id="roundLoserChips"></div>
+          <button class="button primary" id="finishRoundBtn">输光，结束本局</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>局数记录</h2>
+        <span id="finishedRoundCount">0 局</span>
+      </div>
+      <div class="record-list" id="roundList"></div>
+
+      <div class="section-title">
+        <h2>牌局明细</h2>
+        <span id="roundCount">0 把</span>
+      </div>
+      <div class="hand-list" id="handList"></div>
+    </section>
+
+    <section id="tab-events">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>事件记录</h2>
+          <select class="select-field" id="eventCategory" aria-label="事件类型">
+            <option value="趣事">趣事</option>
+            <option value="大牌">大牌</option>
+            <option value="罚分">罚分</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="chip-row" id="eventActorChips"></div>
+          <div class="preset-row" id="eventPresets"></div>
+          <textarea id="eventText" maxlength="180" placeholder="记录大牌、笑点、争议或罚分"></textarea>
+          <button class="button primary" id="addEventBtn">记一笔</button>
+        </div>
+      </div>
+      <div class="section-title">
+        <h2>事件列表</h2>
+        <span id="eventCount">0 条</span>
+      </div>
+      <div class="event-list" id="eventList"></div>
+    </section>
+
+    <section id="tab-summary">
+      <div class="stat-strip" id="gameStats"></div>
+      <div class="summary-grid" id="summaryCards"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>总输赢修正</h2>
+          <span class="sum-badge ok" id="gameSum">合计 0</span>
+        </div>
+        <div class="summary-editor" id="totalScoreEditor"></div>
+      </div>
+
+      <div class="panel" style="margin-top: 12px;">
+        <div class="panel-head">
+          <h2>白板排行</h2>
+          <span id="baibanTotalLabel">0 板</span>
+        </div>
+        <div class="rank-list" id="baibanRank"></div>
+      </div>
+
+      <div class="panel" style="margin-top: 12px;">
+        <div class="panel-head">
+          <h2>大牌和趣事</h2>
+          <span id="highlightCount">0 条</span>
+        </div>
+        <div class="record-list" id="highlightList"></div>
+      </div>
+
+      <button class="button gold" id="copySummaryBtn" style="width: 100%; margin-top: 12px;">复制战报</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <button class="button secondary" id="undoBtn">撤销</button>
+      <button class="button danger" id="resetBtn">新开一场</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 
-// ============ STATE ============
-const STORAGE_KEY = 'mahjong-baiban-v1';
-const DEFAULT_NAMES = ['玩家1', '玩家2', '玩家3', '玩家4'];
+const STORAGE_KEY = 'mahjong-baiban-v2';
+const LEGACY_STORAGE_KEY = 'mahjong-baiban-v1';
+const DEFAULT_NAMES = ['东家', '南家', '西家', '北家'];
+const TAGS = ['自摸', '点炮', '清一色', '七对', '对对胡', '杠上花', '海底捞月', '大三元', '小三元', '字一色'];
+const EVENT_PRESETS = ['清一色', '七对', '杠上花', '海底捞月', '大三元', '全场爆笑'];
 
-const defaultState = () => ({
-  startedAt: Date.now(),
-  players: DEFAULT_NAMES.map(n => ({ name: n, baiban: 0, score: 0 })),
-  events: [],
-  history: []  // for undo: stack of {type, ...}
-});
+const $ = (id) => document.getElementById(id);
 
-let state = load() || defaultState();
-
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (!s.players || s.players.length !== 4) return null;
-    return s;
-  } catch (e) { return null; }
+function createCurrentHand() {
+  return {
+    baiban: [0, 0, 0, 0],
+    scores: [0, 0, 0, 0],
+    actorIndex: -1,
+    category: '普通',
+    tags: [],
+    note: ''
+  };
 }
-function save() {
+
+function defaultState() {
+  return {
+    version: 2,
+    startedAt: Date.now(),
+    players: DEFAULT_NAMES.map((name) => ({ name, totalScore: 0 })),
+    current: createCurrentHand(),
+    hands: [],
+    rounds: [],
+    events: [],
+    history: []
+  };
+}
+
+let state = loadState() || defaultState();
+let activeTab = 'hand';
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      return normalizeState(JSON.parse(raw));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (!legacyRaw) return null;
+
+  try {
+    const legacy = JSON.parse(legacyRaw);
+    if (!legacy.players || legacy.players.length !== 4) return null;
+    const migrated = defaultState();
+    migrated.startedAt = legacy.startedAt || Date.now();
+    migrated.players = legacy.players.map((player, index) => ({
+      name: player.name || DEFAULT_NAMES[index],
+      totalScore: Number(player.score) || 0
+    }));
+
+    const hasLegacyHand = legacy.players.some((player) => Number(player.baiban) || Number(player.score));
+    if (hasLegacyHand) {
+      migrated.hands.push({
+        id: makeId(),
+        no: 1,
+        roundNo: 1,
+        ts: migrated.startedAt,
+        baiban: legacy.players.map((player) => Number(player.baiban) || 0),
+        scores: legacy.players.map((player) => Number(player.score) || 0),
+        actorIndex: -1,
+        category: '普通',
+        tags: ['旧版迁移'],
+        note: '旧版汇总'
+      });
+    }
+
+    migrated.events = (legacy.events || []).map((event) => ({
+      id: makeId(),
+      ts: event.ts || Date.now(),
+      playerIndex: Number.isInteger(event.playerIndex) ? event.playerIndex : -1,
+      category: '趣事',
+      text: event.text || ''
+    })).filter((event) => event.text.trim());
+
+    return migrated;
+  } catch (error) {
+    return null;
+  }
+}
+
+function normalizeState(input) {
+  const base = defaultState();
+  const next = { ...base, ...input };
+  next.version = 2;
+  next.players = Array.isArray(input.players) && input.players.length === 4
+    ? input.players.map((player, index) => ({
+      name: String(player.name || DEFAULT_NAMES[index]).slice(0, 12),
+      totalScore: Number(player.totalScore) || 0
+    }))
+    : base.players;
+  next.current = normalizeCurrent(input.current);
+  next.hands = Array.isArray(input.hands) ? input.hands.map(normalizeHand).filter(Boolean) : [];
+  next.rounds = Array.isArray(input.rounds) ? input.rounds.map(normalizeRound).filter(Boolean) : [];
+  next.events = Array.isArray(input.events) ? input.events.map(normalizeEvent).filter(Boolean) : [];
+  next.history = Array.isArray(input.history) ? input.history.slice(-40) : [];
+  return next;
+}
+
+function normalizeCurrent(current) {
+  const base = createCurrentHand();
+  if (!current) return base;
+  return {
+    baiban: normalizeNumberArray(current.baiban),
+    scores: normalizeNumberArray(current.scores),
+    actorIndex: normalizePlayerIndex(current.actorIndex),
+    category: current.category || '普通',
+    tags: Array.isArray(current.tags) ? current.tags.map(String).slice(0, 12) : [],
+    note: String(current.note || '').slice(0, 160)
+  };
+}
+
+function normalizeHand(hand) {
+  if (!hand) return null;
+  return {
+    id: hand.id || makeId(),
+    no: Number(hand.no) || 1,
+    roundNo: Number(hand.roundNo) || 1,
+    ts: Number(hand.ts) || Date.now(),
+    baiban: normalizeNumberArray(hand.baiban),
+    scores: normalizeNumberArray(hand.scores),
+    actorIndex: normalizePlayerIndex(hand.actorIndex),
+    category: hand.category || '普通',
+    tags: Array.isArray(hand.tags) ? hand.tags.map(String).slice(0, 12) : [],
+    note: String(hand.note || '').slice(0, 160)
+  };
+}
+
+function normalizeRound(round) {
+  if (!round) return null;
+  return {
+    id: round.id || makeId(),
+    no: Number(round.no) || 1,
+    ts: Number(round.ts) || Date.now(),
+    fromHandNo: Number(round.fromHandNo) || 1,
+    toHandNo: Number(round.toHandNo) || Number(round.fromHandNo) || 1,
+    loserIndex: normalizePlayerIndex(round.loserIndex),
+    scores: normalizeNumberArray(round.scores),
+    handCount: Math.max(0, Number(round.handCount) || 0)
+  };
+}
+
+function normalizeEvent(event) {
+  if (!event || !String(event.text || '').trim()) return null;
+  return {
+    id: event.id || makeId(),
+    ts: Number(event.ts) || Date.now(),
+    playerIndex: normalizePlayerIndex(event.playerIndex),
+    category: event.category || '趣事',
+    text: String(event.text).slice(0, 180)
+  };
+}
+
+function normalizeNumberArray(values) {
+  const arr = Array.isArray(values) ? values : [];
+  return [0, 1, 2, 3].map((index) => {
+    const value = Number(arr[index]);
+    return Number.isFinite(value) ? value : 0;
+  });
+}
+
+function normalizePlayerIndex(index) {
+  const value = Number(index);
+  return Number.isInteger(value) && value >= 0 && value < 4 ? value : -1;
+}
+
+function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-// ============ HELPERS ============
-function $(id) { return document.getElementById(id); }
-function pushHistory(action) {
-  state.history.push(action);
-  if (state.history.length > 50) state.history.shift();
-}
-function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => t.classList.remove('show'), 1400);
-}
-function fmtTime(ts) {
-  const d = new Date(ts);
-  const hh = String(d.getHours()).padStart(2,'0');
-  const mm = String(d.getMinutes()).padStart(2,'0');
-  return `${hh}:${mm}`;
+function makeSnapshot() {
+  return {
+    startedAt: state.startedAt,
+    players: state.players.map((player) => ({ ...player })),
+    current: {
+      ...state.current,
+      baiban: [...state.current.baiban],
+      scores: [...state.current.scores],
+      tags: [...state.current.tags]
+    },
+    hands: state.hands.map((hand) => ({
+      ...hand,
+      baiban: [...hand.baiban],
+      scores: [...hand.scores],
+      tags: [...hand.tags]
+    })),
+    rounds: state.rounds.map((round) => ({
+      ...round,
+      scores: [...round.scores]
+    })),
+    events: state.events.map((event) => ({ ...event }))
+  };
 }
 
-// ============ RENDER ============
-function renderPlayers() {
-  const grid = $('playersGrid');
-  grid.innerHTML = '';
-  state.players.forEach((p, i) => {
-    const card = document.createElement('div');
-    card.className = 'player';
-    const goldClass = isMaxBaiban(i) && p.baiban > 0 ? 'gold' : '';
-    card.innerHTML = `
-      <div class="name-row">
-        <input class="name" value="${escapeHtml(p.name)}" data-i="${i}" maxlength="8" />
-      </div>
-      <div class="count-row">
-        <span class="count-label">摸到白板</span>
-        <span class="count-num ${goldClass}" id="cnt-${i}">${p.baiban}</span>
-      </div>
-      <div class="btn-row">
-        <button class="btn plus" data-act="plus" data-i="${i}">＋1</button>
-        <button class="btn minus" data-act="minus" data-i="${i}">－</button>
-      </div>
+function pushHistory(snapshot = makeSnapshot()) {
+  state.history.push(snapshot);
+  if (state.history.length > 40) state.history.shift();
+}
+
+function restoreSnapshot(snapshot) {
+  state.startedAt = snapshot.startedAt;
+  state.players = snapshot.players.map((player) => ({ ...player }));
+  state.current = {
+    ...snapshot.current,
+    baiban: [...snapshot.current.baiban],
+    scores: [...snapshot.current.scores],
+    tags: [...snapshot.current.tags]
+  };
+  state.hands = snapshot.hands.map((hand) => ({
+    ...hand,
+    baiban: [...hand.baiban],
+    scores: [...hand.scores],
+    tags: [...hand.tags]
+  }));
+  state.rounds = (snapshot.rounds || []).map((round) => ({
+    ...round,
+    scores: [...round.scores]
+  }));
+  state.events = snapshot.events.map((event) => ({ ...event }));
+}
+
+function makeId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function renderAll() {
+  renderHeader();
+  renderTabs();
+  renderLiveTotals();
+  renderCurrentPlayers();
+  renderCurrentScores();
+  renderHandForm();
+  renderRoundStats();
+  renderRoundControls();
+  renderRoundList();
+  renderHandList();
+  renderEventForm();
+  renderEventList();
+  renderSummary();
+}
+
+function renderHeader() {
+  const started = new Date(state.startedAt);
+  $('gameLabel').textContent = `${started.getMonth() + 1}/${started.getDate()} 开局 · ${state.hands.length} 把 · ${state.rounds.length} 局`;
+  $('nextHandLabel').textContent = `第 ${currentRoundNo()} 局 · 第 ${nextHandNo()} 把`;
+}
+
+function renderTabs() {
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.classList.toggle('active', tab.dataset.tab === activeTab);
+  });
+  document.querySelectorAll('main section').forEach((section) => {
+    section.classList.toggle('active', section.id === `tab-${activeTab}`);
+  });
+}
+
+function renderLiveTotals() {
+  $('liveTotals').innerHTML = state.players.map((player) => `
+    <div class="score-pill">
+      <span class="name">${escapeHtml(player.name)}</span>
+      <span class="score ${scoreClass(player.totalScore)}">${formatSigned(player.totalScore)}</span>
+    </div>
+  `).join('');
+}
+
+function renderCurrentPlayers() {
+  const grid = $('currentPlayers');
+  grid.innerHTML = state.players.map((player, index) => {
+    const totalBaiban = getTotalBaiban(index);
+    const currentBaiban = state.current.baiban[index];
+    const isCurrentLeader = currentBaiban > 0 && currentBaiban === Math.max(...state.current.baiban);
+    return `
+      <article class="player-card">
+        <input class="name-input" data-index="${index}" maxlength="12" value="${escapeHtml(player.name)}" aria-label="玩家姓名" />
+        <div class="player-meta">
+          <span>${formatSigned(player.totalScore)}</span>
+          <span>本场 ${totalBaiban} 板</span>
+        </div>
+        <div class="counter">
+          <button data-action="baiban-minus" data-index="${index}" aria-label="白板减一">−</button>
+          <div class="count-box">
+            <strong class="${isCurrentLeader ? 'gold' : ''}">${currentBaiban}</strong>
+            <span>本把白板</span>
+          </div>
+          <button data-action="baiban-plus" data-index="${index}" aria-label="白板加一">+</button>
+        </div>
+      </article>
     `;
-    grid.appendChild(card);
-  });
+  }).join('');
 
-  // bindings
-  grid.querySelectorAll('input.name').forEach(inp => {
-    inp.addEventListener('change', e => {
-      const i = +e.target.dataset.i;
-      const oldName = state.players[i].name;
-      const newName = e.target.value.trim() || DEFAULT_NAMES[i];
-      e.target.value = newName;
-      state.players[i].name = newName;
-      pushHistory({ type: 'rename', i, from: oldName, to: newName });
-      save();
-      renderEventChips();
-      renderScoreList();
-      renderEventList();
+  grid.querySelectorAll('.name-input').forEach((input) => {
+    input.addEventListener('focus', () => {
+      input.dataset.snapshot = JSON.stringify(makeSnapshot());
     });
-  });
-  grid.querySelectorAll('button[data-act]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      const i = +btn.dataset.i;
-      const act = btn.dataset.act;
-      if (act === 'plus') {
-        state.players[i].baiban += 1;
-        pushHistory({ type: 'baiban', i, delta: +1 });
-      } else if (act === 'minus') {
-        if (state.players[i].baiban <= 0) return;
-        state.players[i].baiban -= 1;
-        pushHistory({ type: 'baiban', i, delta: -1 });
+    input.addEventListener('change', () => {
+      const index = Number(input.dataset.index);
+      const nextName = input.value.trim() || DEFAULT_NAMES[index];
+      if (nextName === state.players[index].name) {
+        input.value = nextName;
+        return;
       }
-      save();
-      renderPlayers();
+      if (input.dataset.snapshot) {
+        pushHistory(JSON.parse(input.dataset.snapshot));
+      } else {
+        pushHistory();
+      }
+      state.players[index].name = nextName.slice(0, 12);
+      saveState();
+      renderAll();
     });
   });
 }
 
-function isMaxBaiban(i) {
-  const max = Math.max(...state.players.map(p => p.baiban));
-  return state.players[i].baiban === max;
+function renderCurrentScores() {
+  const editor = $('currentScores');
+  editor.innerHTML = state.players.map((player, index) => `
+    <div class="score-row">
+      <span class="label">${escapeHtml(player.name)}</span>
+      <div class="stepper">
+        <button data-action="score-sign" data-index="${index}" aria-label="切换正负">±</button>
+        <button data-action="score-step" data-index="${index}" data-step="-10" aria-label="减十分">−</button>
+        <input type="text" inputmode="decimal" pattern="-?[0-9]*" data-index="${index}" value="${inputValue(state.current.scores[index])}" aria-label="${escapeHtml(player.name)}本把输赢" />
+        <button data-action="score-step" data-index="${index}" data-step="10" aria-label="加十分">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  editor.querySelectorAll('input').forEach((input) => {
+    input.addEventListener('focus', () => {
+      input.dataset.snapshot = JSON.stringify(makeSnapshot());
+    });
+    input.addEventListener('input', () => {
+      const index = Number(input.dataset.index);
+      state.current.scores[index] = parseScore(input.value);
+      saveState();
+      updateCurrentSum();
+    });
+    input.addEventListener('change', () => {
+      const previous = input.dataset.snapshot ? JSON.parse(input.dataset.snapshot) : null;
+      if (previous && previous.current.scores[Number(input.dataset.index)] !== state.current.scores[Number(input.dataset.index)]) {
+        pushHistory(previous);
+      }
+      updateCurrentSum();
+    });
+  });
+
+  updateCurrentSum();
 }
 
-function renderEventChips() {
-  const wrap = $('eventChips');
-  const current = wrap.dataset.selected;
-  wrap.innerHTML = '';
-  state.players.forEach((p, i) => {
-    const c = document.createElement('div');
-    c.className = 'chip' + (String(i) === current ? ' on' : '');
-    c.textContent = p.name;
-    c.dataset.i = i;
-    c.addEventListener('click', () => {
-      wrap.dataset.selected = i;
-      wrap.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
-      c.classList.add('on');
+function renderHandForm() {
+  $('handCategory').value = state.current.category;
+  if (document.activeElement !== $('handNote')) {
+    $('handNote').value = state.current.note;
+  }
+
+  $('handActorChips').innerHTML = actorButtonsHtml(state.current.actorIndex);
+  $('handActorChips').querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.current.actorIndex = Number(chip.dataset.index);
+      saveState();
+      renderHandForm();
     });
-    wrap.appendChild(c);
+  });
+
+  $('tagPicker').innerHTML = TAGS.map((tag) => `
+    <button class="tag ${state.current.tags.includes(tag) ? 'on' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>
+  `).join('');
+  $('tagPicker').querySelectorAll('.tag').forEach((tagButton) => {
+    tagButton.addEventListener('click', () => {
+      const tag = tagButton.dataset.tag;
+      const index = state.current.tags.indexOf(tag);
+      if (index >= 0) {
+        state.current.tags.splice(index, 1);
+      } else {
+        state.current.tags.push(tag);
+      }
+      saveState();
+      renderHandForm();
+    });
   });
 }
 
-function renderEventList() {
-  const list = $('eventList');
-  list.innerHTML = '';
-  if (state.events.length === 0) {
-    list.innerHTML = '<div class="empty">还没有事件，赢了大牌或抓到神操作就来记一笔～</div>';
+function renderRoundStats() {
+  const currentHands = getCurrentRoundHands().length;
+  const html = buildStatsHtml();
+  $('roundStats').innerHTML = html;
+  $('gameStats').innerHTML = html;
+  $('currentRoundLabel').textContent = `第 ${currentRoundNo()} 局进行中 · 已 ${currentHands} 把`;
+}
+
+function renderRoundControls() {
+  const selected = getSelectedRoundLoser();
+  $('roundLoserChips').innerHTML = state.players.map((player, index) => `
+    <button class="chip ${selected === index ? 'on' : ''}" data-index="${index}">${escapeHtml(player.name)}</button>
+  `).join('');
+
+  $('roundLoserChips').querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      $('roundLoserChips').dataset.selected = chip.dataset.index;
+      renderRoundControls();
+    });
+  });
+}
+
+function renderRoundList() {
+  $('finishedRoundCount').textContent = `${state.rounds.length} 局`;
+  const list = $('roundList');
+  if (state.rounds.length === 0) {
+    list.innerHTML = '<div class="empty">还没有结束的局</div>';
     return;
   }
-  // newest first
-  [...state.events].reverse().forEach((ev) => {
-    const realIndex = state.events.indexOf(ev);
-    const div = document.createElement('div');
-    div.className = 'event-item';
-    const who = ev.playerIndex >= 0 ? state.players[ev.playerIndex].name : '全场';
-    div.innerHTML = `
-      <span class="ev-who">${escapeHtml(who)}</span>
-      <span class="ev-text">${escapeHtml(ev.text)}</span>
-      <span class="ev-time">${fmtTime(ev.ts)}</span>
-      <button class="ev-del" data-idx="${realIndex}">×</button>
-    `;
-    list.appendChild(div);
-  });
-  list.querySelectorAll('.ev-del').forEach(b => {
-    b.addEventListener('click', () => {
-      const idx = +b.dataset.idx;
-      const removed = state.events.splice(idx, 1)[0];
-      pushHistory({ type: 'event-del', event: removed, idx });
-      save();
-      renderEventList();
-      renderSummary();
-    });
-  });
-}
 
-function renderScoreList() {
-  const list = $('scoreList');
-  list.innerHTML = '';
-  state.players.forEach((p, i) => {
-    const row = document.createElement('div');
-    row.className = 'score-row';
-    row.innerHTML = `
-      <span class="pname">${escapeHtml(p.name)}</span>
-      <input type="number" inputmode="numeric" pattern="[-0-9]*"
-             class="score" data-i="${i}" value="${p.score || ''}" placeholder="0" />
-    `;
-    list.appendChild(row);
-  });
-  list.querySelectorAll('input.score').forEach(inp => {
-    inp.addEventListener('input', e => {
-      const i = +e.target.dataset.i;
-      const v = parseFloat(e.target.value);
-      state.players[i].score = isNaN(v) ? 0 : v;
-      save();
-      updateSumCheck();
-      renderBaibanRank();
-    });
-  });
-  updateSumCheck();
-}
-
-function updateSumCheck() {
-  const total = state.players.reduce((a, p) => a + (p.score || 0), 0);
-  const el = $('sumCheck');
-  el.textContent = total;
-  el.className = 'num ' + (total === 0 ? 'pos' : 'neg');
-}
-
-function renderBaibanRank() {
-  const el = $('baibanRank');
-  const sorted = [...state.players].map((p, i) => ({...p, idx: i}))
-    .sort((a, b) => b.baiban - a.baiban);
-  el.innerHTML = sorted.map((p, rank) => {
-    const medal = rank === 0 && p.baiban > 0 ? '👑 ' : '';
-    const cls = rank === 0 && p.baiban > 0 ? 'gold' : '';
-    const scoreStr = p.score === 0 ? '0' : (p.score > 0 ? '+' + p.score : p.score);
-    const scoreCls = p.score > 0 ? 'pos' : (p.score < 0 ? 'neg' : '');
+  list.innerHTML = [...state.rounds].reverse().map((round) => {
+    const loser = round.loserIndex >= 0 ? state.players[round.loserIndex].name : '未选择';
     return `
-      <div class="summary-row">
-        <span>${medal}${escapeHtml(p.name)}</span>
-        <span>
-          <span class="num ${cls}">${p.baiban} 板</span>
-          &nbsp;·&nbsp;
-          <span class="num ${scoreCls}">${scoreStr}</span>
-        </span>
-      </div>
+      <article class="record-card">
+        <div class="record-head">
+          <div class="record-title">
+            <strong>第 ${round.no} 局</strong>
+            <span class="badge">${escapeHtml(loser)} 输光</span>
+            <span class="badge">${round.handCount} 把</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <span class="record-time">${formatTime(round.ts)}</span>
+            <button class="delete-small" data-action="delete-round" data-id="${round.id}" aria-label="删除本局">×</button>
+          </div>
+        </div>
+        <div class="mini-grid">
+          ${state.players.map((player, index) => `
+            <div class="mini-stat">
+              <span>${escapeHtml(player.name)}</span>
+              <strong><span class="${scoreClass(round.scores[index])}">${formatSigned(round.scores[index])}</span></strong>
+            </div>
+          `).join('')}
+        </div>
+        <p class="record-note">第 ${round.fromHandNo} 把到第 ${round.toHandNo} 把</p>
+      </article>
     `;
   }).join('');
 }
 
-function renderSummaryEvents() {
-  $('eventCount').textContent = state.events.length;
-  const el = $('summaryEvents');
-  if (state.events.length === 0) {
-    el.innerHTML = '<div class="empty">无事件</div>';
+function renderHandList() {
+  $('roundCount').textContent = `${state.hands.length} 把`;
+  const list = $('handList');
+  if (state.hands.length === 0) {
+    list.innerHTML = '<div class="empty">还没有保存的牌局</div>';
     return;
   }
-  el.innerHTML = state.events.slice().reverse().map(ev => {
-    const who = ev.playerIndex >= 0 ? state.players[ev.playerIndex].name : '全场';
+
+  list.innerHTML = [...state.hands].reverse().map((hand) => {
+    const actor = hand.actorIndex >= 0 ? state.players[hand.actorIndex].name : '全场';
+    const badges = [hand.category, ...hand.tags].filter(Boolean);
     return `
-      <div class="summary-row">
-        <span style="flex:1;">
-          <span style="color:var(--accent);font-weight:600;">${escapeHtml(who)}</span>
-          &nbsp;${escapeHtml(ev.text)}
-        </span>
-        <span style="font-size:11px;color:var(--muted);">${fmtTime(ev.ts)}</span>
-      </div>
+      <article class="record-card">
+        <div class="record-head">
+          <div class="record-title">
+            <strong>第 ${hand.no} 把</strong>
+            <span class="badge">第 ${hand.roundNo || 1} 局</span>
+            <span class="badge">${escapeHtml(actor)}</span>
+            ${badges.map((badge) => `<span class="badge ${badge === '大牌' ? 'gold' : ''}">${escapeHtml(badge)}</span>`).join('')}
+          </div>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <span class="record-time">${formatTime(hand.ts)}</span>
+            <button class="delete-small" data-action="delete-hand" data-id="${hand.id}" aria-label="删除本把">×</button>
+          </div>
+        </div>
+        <div class="mini-grid">
+          ${state.players.map((player, index) => `
+            <div class="mini-stat">
+              <span>${escapeHtml(player.name)}</span>
+              <strong>${hand.baiban[index]} 板 · <span class="${scoreClass(hand.scores[index])}">${formatSigned(hand.scores[index])}</span></strong>
+            </div>
+          `).join('')}
+        </div>
+        ${hand.note ? `<p class="record-note">${escapeHtml(hand.note)}</p>` : ''}
+      </article>
+    `;
+  }).join('');
+}
+
+function renderEventForm() {
+  $('eventActorChips').innerHTML = actorButtonsHtml(getSelectedEventActor());
+  $('eventActorChips').querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      $('eventActorChips').dataset.selected = chip.dataset.index;
+      renderEventForm();
+    });
+  });
+
+  $('eventPresets').innerHTML = EVENT_PRESETS.map((preset) => `
+    <button class="tag" data-preset="${escapeHtml(preset)}">${escapeHtml(preset)}</button>
+  `).join('');
+  $('eventPresets').querySelectorAll('[data-preset]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const textarea = $('eventText');
+      textarea.value = textarea.value.trim()
+        ? `${textarea.value.trim()} · ${button.dataset.preset}`
+        : button.dataset.preset;
+      textarea.focus();
+    });
+  });
+}
+
+function renderEventList() {
+  $('eventCount').textContent = `${state.events.length} 条`;
+  const list = $('eventList');
+  if (state.events.length === 0) {
+    list.innerHTML = '<div class="empty">还没有单独事件</div>';
+    return;
+  }
+
+  list.innerHTML = [...state.events].reverse().map((event) => {
+    const actor = event.playerIndex >= 0 ? state.players[event.playerIndex].name : '全场';
+    return `
+      <article class="record-card">
+        <div class="record-head">
+          <div class="record-title">
+            <strong>${escapeHtml(actor)}</strong>
+            <span class="badge ${event.category === '大牌' ? 'gold' : ''}">${escapeHtml(event.category)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <span class="record-time">${formatTime(event.ts)}</span>
+            <button class="delete-small" data-action="delete-event" data-id="${event.id}" aria-label="删除事件">×</button>
+          </div>
+        </div>
+        <p class="record-note" style="margin-top:0;">${escapeHtml(event.text)}</p>
+      </article>
     `;
   }).join('');
 }
 
 function renderSummary() {
-  renderScoreList();
+  renderSummaryCards();
+  renderTotalScoreEditor();
   renderBaibanRank();
-  renderSummaryEvents();
+  renderHighlights();
 }
 
-// ============ ACTIONS ============
-$('addEventBtn').addEventListener('click', () => {
-  const wrap = $('eventChips');
-  const sel = wrap.dataset.selected;
-  const text = $('eventText').value.trim();
-  if (!text) { showToast('写点啥吧～'); return; }
-  const playerIndex = (sel === undefined || sel === '') ? -1 : +sel;
-  const ev = { playerIndex, text, ts: Date.now() };
-  state.events.push(ev);
-  pushHistory({ type: 'event-add' });
-  save();
-  $('eventText').value = '';
-  renderEventList();
-  renderSummary();
-  showToast('已记下 ✓');
-});
+function renderSummaryCards() {
+  const sorted = state.players
+    .map((player, index) => ({ ...player, index }))
+    .sort((a, b) => b.totalScore - a.totalScore);
 
-$('undoBtn').addEventListener('click', () => {
-  const last = state.history.pop();
-  if (!last) { showToast('没有可撤销的操作'); return; }
-  if (last.type === 'baiban') {
-    state.players[last.i].baiban -= last.delta;
-  } else if (last.type === 'rename') {
-    state.players[last.i].name = last.from;
-  } else if (last.type === 'event-add') {
-    state.events.pop();
-  } else if (last.type === 'event-del') {
-    state.events.splice(last.idx, 0, last.event);
+  $('summaryCards').innerHTML = sorted.map((player) => `
+    <article class="summary-card">
+      <div class="name">${escapeHtml(player.name)}</div>
+      <div class="main ${scoreClass(player.totalScore)}">${formatSigned(player.totalScore)}</div>
+      <div class="sub">${getTotalBaiban(player.index)} 板 · ${getBigHandCount(player.index)} 次大牌</div>
+    </article>
+  `).join('');
+  updateGameSum();
+}
+
+function renderTotalScoreEditor() {
+  const editor = $('totalScoreEditor');
+  editor.innerHTML = state.players.map((player, index) => `
+    <div class="summary-row">
+      <span class="label">${escapeHtml(player.name)}</span>
+      <div class="stepper">
+        <button data-action="total-sign" data-index="${index}" aria-label="切换正负">±</button>
+        <button data-action="total-step" data-index="${index}" data-step="-10" aria-label="减十分">−</button>
+        <input type="text" inputmode="decimal" pattern="-?[0-9]*" data-index="${index}" value="${inputValue(player.totalScore)}" aria-label="${escapeHtml(player.name)}总输赢" />
+        <button data-action="total-step" data-index="${index}" data-step="10" aria-label="加十分">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  editor.querySelectorAll('input').forEach((input) => {
+    input.addEventListener('focus', () => {
+      input.dataset.snapshot = JSON.stringify(makeSnapshot());
+    });
+    input.addEventListener('input', () => {
+      const index = Number(input.dataset.index);
+      state.players[index].totalScore = parseScore(input.value);
+      saveState();
+      updateGameSum();
+      renderLiveTotals();
+    });
+    input.addEventListener('change', () => {
+      const index = Number(input.dataset.index);
+      const nextValue = parseScore(input.value);
+      const previous = input.dataset.snapshot ? JSON.parse(input.dataset.snapshot) : null;
+      if (previous && previous.players[index].totalScore !== nextValue) {
+        pushHistory(previous);
+      } else if (!previous && state.players[index].totalScore !== nextValue) {
+        pushHistory();
+      }
+      state.players[index].totalScore = nextValue;
+      saveState();
+      renderSummary();
+      renderLiveTotals();
+      renderCurrentPlayers();
+    });
+  });
+}
+
+function renderBaibanRank() {
+  const totals = state.players
+    .map((player, index) => ({ name: player.name, total: getTotalBaiban(index) }))
+    .sort((a, b) => b.total - a.total);
+  const grandTotal = totals.reduce((sum, player) => sum + player.total, 0);
+  $('baibanTotalLabel').textContent = `${grandTotal} 板`;
+  $('baibanRank').innerHTML = totals.map((player, index) => `
+    <div class="rank-row">
+      <span class="rank">${index + 1}</span>
+      <span class="name">${escapeHtml(player.name)}</span>
+      <span class="value ${index === 0 && player.total > 0 ? 'gold' : ''}">${player.total} 板</span>
+    </div>
+  `).join('');
+}
+
+function renderHighlights() {
+  const highlights = getHighlights();
+  $('highlightCount').textContent = `${highlights.length} 条`;
+  const list = $('highlightList');
+  if (highlights.length === 0) {
+    list.innerHTML = '<div class="empty">还没有大牌或趣事</div>';
+    return;
   }
-  save();
-  renderPlayers();
-  renderEventChips();
-  renderEventList();
-  renderSummary();
-  showToast('已撤销');
-});
 
-$('resetBtn').addEventListener('click', () => {
-  if (!confirm('确定开始新一场？\n（当前白板数、分数、事件会被清空，玩家姓名保留）')) return;
-  const names = state.players.map(p => p.name);
-  state = defaultState();
-  state.players.forEach((p, i) => p.name = names[i]);
-  save();
+  list.innerHTML = highlights.map((item) => `
+    <article class="record-card">
+      <div class="record-head">
+        <div class="record-title">
+          <strong>${escapeHtml(item.title)}</strong>
+          <span class="badge ${item.category === '大牌' ? 'gold' : ''}">${escapeHtml(item.category)}</span>
+        </div>
+        <span class="record-time">${formatTime(item.ts)}</span>
+      </div>
+      <p class="record-note" style="margin-top:0;">${escapeHtml(item.text)}</p>
+    </article>
+  `).join('');
+}
+
+function actorButtonsHtml(selectedIndex) {
+  const allClass = selectedIndex === -1 ? 'chip on' : 'chip';
+  return `
+    <button class="${allClass}" data-index="-1">全场</button>
+    ${state.players.map((player, index) => `
+      <button class="chip ${selectedIndex === index ? 'on' : ''}" data-index="${index}">${escapeHtml(player.name)}</button>
+    `).join('')}
+  `;
+}
+
+function updateCurrentSum() {
+  const total = state.current.scores.reduce((sum, score) => sum + score, 0);
+  const badge = $('currentSum');
+  badge.textContent = `合计 ${formatSigned(total)}`;
+  badge.className = `sum-badge ${total === 0 ? 'ok' : 'warn'}`;
+}
+
+function updateGameSum() {
+  const total = state.players.reduce((sum, player) => sum + player.totalScore, 0);
+  const badge = $('gameSum');
+  badge.textContent = `合计 ${formatSigned(total)}`;
+  badge.className = `sum-badge ${total === 0 ? 'ok' : 'warn'}`;
+}
+
+function getSelectedEventActor() {
+  const value = Number($('eventActorChips').dataset.selected);
+  return normalizePlayerIndex(value);
+}
+
+function getSelectedRoundLoser() {
+  const raw = $('roundLoserChips').dataset.selected;
+  if (raw !== undefined && raw !== '') {
+    const selected = normalizePlayerIndex(Number(raw));
+    if (selected >= 0) return selected;
+  }
+  return state.players.reduce((lowestIndex, player, index) => (
+    player.totalScore < state.players[lowestIndex].totalScore ? index : lowestIndex
+  ), 0);
+}
+
+function nextHandNo() {
+  return state.hands.reduce((max, hand) => Math.max(max, hand.no || 0), 0) + 1;
+}
+
+function currentRoundNo() {
+  return state.rounds.length + 1;
+}
+
+function getCurrentRoundHands() {
+  const roundNo = currentRoundNo();
+  return state.hands.filter((hand) => (Number(hand.roundNo) || 1) === roundNo);
+}
+
+function buildStatsHtml() {
+  const currentHands = getCurrentRoundHands().length;
+  return `
+    <div class="stat-card">
+      <span>已结束把数</span>
+      <strong>${state.hands.length}</strong>
+    </div>
+    <div class="stat-card">
+      <span>已结束局数</span>
+      <strong>${state.rounds.length}</strong>
+    </div>
+    <div class="stat-card">
+      <span>当前局/把</span>
+      <strong>${currentRoundNo()}局 ${currentHands}把</strong>
+    </div>
+  `;
+}
+
+function getTotalBaiban(playerIndex) {
+  return state.hands.reduce((sum, hand) => sum + (Number(hand.baiban[playerIndex]) || 0), 0);
+}
+
+function getBigHandCount(playerIndex) {
+  return state.hands.filter((hand) => {
+    const related = hand.actorIndex === playerIndex || hand.actorIndex === -1;
+    return related && (hand.category === '大牌' || hand.tags.some((tag) => ['清一色', '大三元', '小三元', '字一色'].includes(tag)));
+  }).length + state.events.filter((event) => event.playerIndex === playerIndex && event.category === '大牌').length;
+}
+
+function getHighlights() {
+  const handHighlights = state.hands
+    .filter((hand) => hand.note || hand.tags.length || hand.category === '大牌' || hand.category === '趣事')
+    .map((hand) => {
+      const actor = hand.actorIndex >= 0 ? state.players[hand.actorIndex].name : '全场';
+      const tagText = hand.tags.length ? ` ${hand.tags.join(' / ')}` : '';
+      return {
+        title: `第 ${hand.no} 把 · ${actor}`,
+        category: hand.category,
+        text: `${tagText}${hand.note ? ` ${hand.note}` : ''}`.trim() || hand.category,
+        ts: hand.ts
+      };
+    });
+
+  const eventHighlights = state.events.map((event) => {
+    const actor = event.playerIndex >= 0 ? state.players[event.playerIndex].name : '全场';
+    return {
+      title: actor,
+      category: event.category,
+      text: event.text,
+      ts: event.ts
+    };
+  });
+
+  return [...handHighlights, ...eventHighlights].sort((a, b) => b.ts - a.ts);
+}
+
+function hasCurrentContent() {
+  return state.current.baiban.some(Boolean)
+    || state.current.scores.some(Boolean)
+    || state.current.actorIndex !== -1
+    || state.current.category !== '普通'
+    || state.current.tags.length > 0
+    || state.current.note.trim();
+}
+
+function saveCurrentHand() {
+  if (!hasCurrentContent()) {
+    showToast('本把还没有内容');
+    return;
+  }
+
+  const scoreSum = state.current.scores.reduce((sum, score) => sum + score, 0);
+  if (scoreSum !== 0 && !confirm(`本把输赢合计是 ${formatSigned(scoreSum)}，仍然保存？`)) {
+    return;
+  }
+
+  pushHistory();
+  const hand = {
+    id: makeId(),
+    no: nextHandNo(),
+    roundNo: currentRoundNo(),
+    ts: Date.now(),
+    baiban: [...state.current.baiban],
+    scores: [...state.current.scores],
+    actorIndex: state.current.actorIndex,
+    category: state.current.category,
+    tags: [...state.current.tags],
+    note: state.current.note.trim()
+  };
+  state.hands.push(hand);
+  state.players.forEach((player, index) => {
+    player.totalScore += hand.scores[index];
+  });
+  state.current = createCurrentHand();
+  saveState();
   renderAll();
-  showToast('新一场开始 🀄');
-});
+  showToast(`第 ${hand.no} 把已结束`);
+}
 
-$('copyBtn').addEventListener('click', async () => {
-  const text = buildSummaryText();
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast('已复制到剪贴板');
-  } catch (e) {
-    // fallback
-    const ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast('已复制');
+function clearCurrentHand() {
+  if (!hasCurrentContent()) {
+    showToast('本把已经是空的');
+    return;
   }
-});
+  if (!confirm('清空当前这把的未保存内容？')) return;
+  pushHistory();
+  state.current = createCurrentHand();
+  saveState();
+  renderAll();
+  showToast('已清空本把');
+}
+
+function deleteHand(id) {
+  const index = state.hands.findIndex((hand) => hand.id === id);
+  if (index < 0) return;
+  const hand = state.hands[index];
+  if ((Number(hand.roundNo) || 1) <= state.rounds.length) {
+    showToast('这把已归入结束局，先删除最后一局');
+    return;
+  }
+  if (!confirm(`删除第 ${hand.no} 把？`)) return;
+  pushHistory();
+  state.players.forEach((player, playerIndex) => {
+    player.totalScore -= hand.scores[playerIndex];
+  });
+  state.hands.splice(index, 1);
+  saveState();
+  renderAll();
+  showToast('已删除本把');
+}
+
+function finishRound() {
+  if (hasCurrentContent()) {
+    showToast('先结束或清空当前这把');
+    return;
+  }
+
+  const hands = getCurrentRoundHands();
+  if (hands.length === 0) {
+    showToast('这一局还没有结束过一把');
+    return;
+  }
+
+  const loserIndex = getSelectedRoundLoser();
+  const loserName = state.players[loserIndex].name;
+  if (!confirm(`确认 ${loserName} 输光，结束第 ${currentRoundNo()} 局？`)) return;
+
+  pushHistory();
+  const scores = [0, 1, 2, 3].map((playerIndex) => (
+    hands.reduce((sum, hand) => sum + (Number(hand.scores[playerIndex]) || 0), 0)
+  ));
+  const round = {
+    id: makeId(),
+    no: currentRoundNo(),
+    ts: Date.now(),
+    fromHandNo: hands[0].no,
+    toHandNo: hands[hands.length - 1].no,
+    loserIndex,
+    scores,
+    handCount: hands.length
+  };
+  state.rounds.push(round);
+  $('roundLoserChips').dataset.selected = '';
+  saveState();
+  renderAll();
+  showToast(`第 ${round.no} 局已结束`);
+}
+
+function deleteRound(id) {
+  const index = state.rounds.findIndex((round) => round.id === id);
+  if (index < 0) return;
+  if (index !== state.rounds.length - 1) {
+    showToast('只能先删除最后一局');
+    return;
+  }
+
+  const round = state.rounds[index];
+  if (!confirm(`删除第 ${round.no} 局记录？把数和分数不会删除。`)) return;
+  pushHistory();
+  state.rounds.splice(index, 1);
+  saveState();
+  renderAll();
+  showToast('已删除本局记录');
+}
+
+function addEvent() {
+  const text = $('eventText').value.trim();
+  if (!text) {
+    showToast('先写一条事件');
+    return;
+  }
+
+  pushHistory();
+  state.events.push({
+    id: makeId(),
+    ts: Date.now(),
+    playerIndex: getSelectedEventActor(),
+    category: $('eventCategory').value,
+    text
+  });
+  $('eventText').value = '';
+  saveState();
+  renderAll();
+  showToast('已记下');
+}
+
+function deleteEvent(id) {
+  const index = state.events.findIndex((event) => event.id === id);
+  if (index < 0) return;
+  pushHistory();
+  state.events.splice(index, 1);
+  saveState();
+  renderAll();
+  showToast('已删除事件');
+}
+
+function resetGame() {
+  if (!confirm('确定新开一场？玩家姓名会保留，当前记录会清空。')) return;
+  const names = state.players.map((player) => player.name);
+  pushHistory();
+  state = defaultState();
+  state.players.forEach((player, index) => {
+    player.name = names[index] || DEFAULT_NAMES[index];
+  });
+  activeTab = 'hand';
+  saveState();
+  renderAll();
+  showToast('新一场开始');
+}
+
+function undo() {
+  const snapshot = state.history.pop();
+  if (!snapshot) {
+    showToast('没有可撤销的操作');
+    return;
+  }
+  restoreSnapshot(snapshot);
+  saveState();
+  renderAll();
+  showToast('已撤销');
+}
+
+function copySummary() {
+  const text = buildSummaryText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('战报已复制'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  document.execCommand('copy');
+  textarea.remove();
+  showToast('战报已复制');
+}
 
 function buildSummaryText() {
-  const d = new Date(state.startedAt);
-  const date = `${d.getMonth()+1}/${d.getDate()}`;
-  const lines = [`🀄 麻将战报 · ${date}`, ''];
-
-  // ranking by score
-  const ranked = [...state.players].map((p, i) => ({...p, idx: i}))
-    .sort((a, b) => (b.score || 0) - (a.score || 0));
-  lines.push('💰 输赢:');
-  ranked.forEach((p, r) => {
-    const s = p.score === 0 ? '0' : (p.score > 0 ? '+' + p.score : '' + p.score);
-    lines.push(`  ${r+1}. ${p.name}  ${s}`);
-  });
-
-  // baiban king
-  const baibanRank = [...state.players].sort((a, b) => b.baiban - a.baiban);
+  const date = new Date(state.startedAt);
+  const lines = [`麻将战报 · ${date.getMonth() + 1}/${date.getDate()}`, ''];
+  lines.push(`把数：${state.hands.length} 把`);
+  lines.push(`局数：${state.rounds.length} 局结束，当前第 ${currentRoundNo()} 局`);
   lines.push('');
-  lines.push('🀫 白板统计:');
-  baibanRank.forEach((p, r) => {
-    const crown = r === 0 && p.baiban > 0 ? ' 👑' : '';
-    lines.push(`  ${p.name}: ${p.baiban} 板${crown}`);
+
+  const scoreRank = state.players
+    .map((player, index) => ({ ...player, index }))
+    .sort((a, b) => b.totalScore - a.totalScore);
+  lines.push('总输赢');
+  scoreRank.forEach((player, index) => {
+    lines.push(`${index + 1}. ${player.name} ${formatSigned(player.totalScore)}，白板 ${getTotalBaiban(player.index)} 板`);
   });
 
-  if (state.events.length > 0) {
-    lines.push('');
-    lines.push('✨ 名场面:');
-    state.events.forEach(ev => {
-      const who = ev.playerIndex >= 0 ? state.players[ev.playerIndex].name : '全场';
-      lines.push(`  · [${who}] ${ev.text}`);
+  if (state.rounds.length) {
+    lines.push('', '局数记录');
+    state.rounds.forEach((round) => {
+      const loser = round.loserIndex >= 0 ? state.players[round.loserIndex].name : '未选择';
+      lines.push(`第${round.no}局：${round.handCount}把，第${round.fromHandNo}-${round.toHandNo}把，${loser}输光`);
     });
   }
+
+  if (state.hands.length) {
+    lines.push('', '牌局明细');
+    state.hands.forEach((hand) => {
+      const scoreText = state.players.map((player, index) => `${player.name}${formatSigned(hand.scores[index])}/${hand.baiban[index]}板`).join('  ');
+      const actor = hand.actorIndex >= 0 ? state.players[hand.actorIndex].name : '全场';
+      const tagText = hand.tags.length ? ` ${hand.tags.join('/')}` : '';
+      const noteText = hand.note ? ` ${hand.note}` : '';
+      lines.push(`第${hand.no}把（第${hand.roundNo || 1}局）[${hand.category}/${actor}] ${scoreText}${tagText}${noteText}`);
+    });
+  }
+
+  const highlights = getHighlights();
+  if (highlights.length) {
+    lines.push('', '大牌和趣事');
+    highlights.forEach((item) => {
+      lines.push(`- [${item.category}] ${item.title}: ${item.text}`);
+    });
+  }
+
   return lines.join('\n');
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
+function formatSigned(value) {
+  const number = Number(value) || 0;
+  if (number > 0) return `+${formatNumber(number)}`;
+  if (number < 0) return formatNumber(number);
+  return '0';
 }
 
-// ============ TABS ============
-document.querySelectorAll('.tab').forEach(t => {
-  t.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('section').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    $('tab-' + t.dataset.tab).classList.add('active');
-    if (t.dataset.tab === 'summary') renderSummary();
-    if (t.dataset.tab === 'events') renderEventChips();
+function formatNumber(value) {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+}
+
+function scoreClass(value) {
+  const number = Number(value) || 0;
+  if (number > 0) return 'positive';
+  if (number < 0) return 'negative';
+  return '';
+}
+
+function inputValue(value) {
+  return Number(value) === 0 ? '' : formatNumber(Number(value));
+}
+
+function parseScore(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function formatTime(ts) {
+  const date = new Date(ts);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[char]));
+}
+
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 1500);
+}
+
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    activeTab = tab.dataset.tab;
+    renderAll();
   });
 });
 
-function renderAll() {
-  renderPlayers();
-  renderEventChips();
-  renderEventList();
-  renderSummary();
-  const d = new Date(state.startedAt);
-  $('dateLabel').textContent = `${d.getMonth()+1}/${d.getDate()} 开局`;
-}
+$('currentPlayers').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const index = Number(button.dataset.index);
+  const action = button.dataset.action;
+  if (action === 'baiban-minus' && state.current.baiban[index] <= 0) return;
+  pushHistory();
+  state.current.baiban[index] += action === 'baiban-plus' ? 1 : -1;
+  saveState();
+  renderCurrentPlayers();
+});
 
+$('currentScores').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const action = button.dataset.action;
+  if (action !== 'score-step' && action !== 'score-sign') return;
+  const index = Number(button.dataset.index);
+  const current = state.current.scores[index] || 0;
+  if (action === 'score-sign' && current === 0) return;
+  pushHistory();
+  state.current.scores[index] = action === 'score-sign'
+    ? -current
+    : current + Number(button.dataset.step);
+  saveState();
+  renderCurrentScores();
+});
+
+$('totalScoreEditor').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const action = button.dataset.action;
+  if (action !== 'total-step' && action !== 'total-sign') return;
+  const index = Number(button.dataset.index);
+  const current = state.players[index].totalScore || 0;
+  if (action === 'total-sign' && current === 0) return;
+  pushHistory();
+  state.players[index].totalScore = action === 'total-sign'
+    ? -current
+    : current + Number(button.dataset.step);
+  saveState();
+  renderSummary();
+  renderLiveTotals();
+  renderCurrentPlayers();
+});
+
+$('handCategory').addEventListener('change', () => {
+  state.current.category = $('handCategory').value;
+  saveState();
+});
+
+$('handNote').addEventListener('input', () => {
+  state.current.note = $('handNote').value;
+  saveState();
+});
+
+$('saveHandBtn').addEventListener('click', saveCurrentHand);
+$('clearHandBtn').addEventListener('click', clearCurrentHand);
+$('finishRoundBtn').addEventListener('click', finishRound);
+$('addEventBtn').addEventListener('click', addEvent);
+$('undoBtn').addEventListener('click', undo);
+$('resetBtn').addEventListener('click', resetGame);
+$('copySummaryBtn').addEventListener('click', copySummary);
+$('quickCopyBtn').addEventListener('click', copySummary);
+
+$('handList').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action="delete-hand"]');
+  if (button) deleteHand(button.dataset.id);
+});
+
+$('roundList').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action="delete-round"]');
+  if (button) deleteRound(button.dataset.id);
+});
+
+$('eventList').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action="delete-event"]');
+  if (button) deleteEvent(button.dataset.id);
+});
+
+saveState();
 renderAll();
 
-// prevent accidental zoom on double-tap inputs (iOS quirk handled by viewport)
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
